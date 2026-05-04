@@ -1,5 +1,8 @@
 import './Skills.scss';
-import { FaBootstrap, FaAngular, FaHtml5, FaCss3Alt, FaReact, FaNodeJs, FaPhp, FaDatabase, FaGitAlt  } from "react-icons/fa";
+import { FaBootstrap, FaAngular, FaHtml5, FaCss3Alt, FaReact, FaNodeJs, FaPhp, FaDatabase, FaGitAlt, FaAws  } from "react-icons/fa";
+import { TbBrandTailwind } from "react-icons/tb";
+import { RiNextjsFill } from "react-icons/ri";
+import { SiPrisma } from "react-icons/si";
 import { IoLogoJavascript } from "react-icons/io5";
 import { SiTypescript, SiMysql  } from "react-icons/si";
 import { DiMongodb } from "react-icons/di";
@@ -20,7 +23,11 @@ export type SkillKey =
   | "mysql"
   | "mongodb"
   | "postgresql"
-  | "git";
+  | "git"
+  | "aws"
+  | "prisma"
+  | "next"
+  | "tailwind";
 
 const technologies: Record<SkillKey, ReactNode> = {
     "html": <FaHtml5 className='icon-skills icon-frontend' title="HTML5"/>,
@@ -37,6 +44,10 @@ const technologies: Record<SkillKey, ReactNode> = {
     "mongodb": <DiMongodb className='icon-skills icon-backend' title="MONGODB"/>,
     "postgresql": <BiLogoPostgresql className='icon-skills icon-backend' title="POSTGRESQL"/>,
     "git": <FaGitAlt className='icon-skills icon-backend' title="GIT"/>,
+    "prisma": <SiPrisma className='icon-skills icon-backend' title="Prisma" />,
+    "aws": <FaAws className='icon-skills icon-backend' title="AWS" />,
+    "tailwind": <TbBrandTailwind className='icon-skills icon-frontend' title="Tailwind CSS" />,
+    "next": <RiNextjsFill className='icon-skills icon-frontend' title="Next.js" />,
 }
 
 type Props = {
