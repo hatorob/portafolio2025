@@ -92,6 +92,12 @@ input CreateProjectInput {
   type: ProjectType
 }
 
+input CreateSkillGroupInput {
+  items: [String!]
+  name: String!
+  order: Int
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -155,14 +161,18 @@ type Mutation {
   createExperience(input: CreateExperienceInput!): Experience!
   createProfile(input: CreateProfileInput!): Profile!
   createProject(input: CreateProjectInput!): Project!
+  createSkillGroup(input: CreateSkillGroupInput!): SkillGroup!
   deleteBlog(id: ID!): Blog!
   deleteExperience(id: ID!): Experience!
   deleteProfile(id: ID!): Profile!
   deleteProject(id: ID!): Project!
+  deleteSkillGroup(id: ID!): SkillGroup!
   updateBlog(id: ID!, input: UpdateBlogInput!): Blog!
   updateExperience(id: ID!, input: UpdateExperienceInput!): Experience!
   updateProfile(id: ID!, input: UpdateProfileInput!): Profile!
   updateProject(id: ID!, input: UpdateProjectInput!): Project!
+  updateSiteContent(input: UpdateSiteContentInput!): SiteContent!
+  updateSkillGroup(id: ID!, input: UpdateSkillGroupInput!): SkillGroup!
 }
 
 type Profile {
@@ -243,6 +253,83 @@ type Query {
   profiles: [Profile!]!
   project(id: ID!): Project
   projects(options: ProjectListOptions): [Project!]!
+  siteContent: SiteContent!
+  skillGroups: [SkillGroup!]!
+}
+
+type SiteContent {
+  accent: String!
+  createdAt: DateTime!
+  footerText: String!
+  heroAvailabilityLabel: String!
+  heroAvailable: Boolean!
+  heroHeadline: String!
+  heroHeadlineHighlight: String!
+  heroIntro: String!
+  heroKicker: String!
+  heroPrimaryCtaLabel: String!
+  heroSecondaryCtaLabel: String!
+  id: Int!
+  ogImageKey: String
+  sections: SiteSections!
+  seoDescription: String!
+  seoTitle: String!
+  stats: [SiteStat!]!
+  terminalCommand: String!
+  updatedAt: DateTime!
+}
+
+type SiteSection {
+  kicker: String!
+  navLabel: String!
+  subtitle: String!
+  title: String!
+  titleHighlight: String!
+  visible: Boolean!
+}
+
+input SiteSectionInput {
+  kicker: String!
+  navLabel: String!
+  subtitle: String!
+  title: String!
+  titleHighlight: String!
+  visible: Boolean!
+}
+
+type SiteSections {
+  blog: SiteSection!
+  contact: SiteSection!
+  experience: SiteSection!
+  projects: SiteSection!
+  skills: SiteSection!
+}
+
+input SiteSectionsInput {
+  blog: SiteSectionInput!
+  contact: SiteSectionInput!
+  experience: SiteSectionInput!
+  projects: SiteSectionInput!
+  skills: SiteSectionInput!
+}
+
+type SiteStat {
+  label: String!
+  value: String!
+}
+
+input SiteStatInput {
+  label: String!
+  value: String!
+}
+
+type SkillGroup {
+  createdAt: DateTime!
+  id: ID!
+  items: [String!]!
+  name: String!
+  order: Int!
+  updatedAt: DateTime!
 }
 
 enum SortDirection {
@@ -301,4 +388,29 @@ input UpdateProjectInput {
   slug: String
   title: String
   type: ProjectType
+}
+
+input UpdateSiteContentInput {
+  accent: String
+  footerText: String
+  heroAvailabilityLabel: String
+  heroAvailable: Boolean
+  heroHeadline: String
+  heroHeadlineHighlight: String
+  heroIntro: String
+  heroKicker: String
+  heroPrimaryCtaLabel: String
+  heroSecondaryCtaLabel: String
+  ogImageKey: String
+  sections: SiteSectionsInput
+  seoDescription: String
+  seoTitle: String
+  stats: [SiteStatInput!]
+  terminalCommand: String
+}
+
+input UpdateSkillGroupInput {
+  items: [String!]
+  name: String
+  order: Int
 }
