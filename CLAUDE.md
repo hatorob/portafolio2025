@@ -17,7 +17,8 @@ Todo se escribe en español: código de negocio, mensajes, comentarios, commits 
 `pnpm install` · `pnpm lint` · `pnpm typecheck` · `pnpm build` · `pnpm dev` (frontend con datos mock) · `pnpm --filter web <script>`
 `pnpm gen` (compila shared y genera Prisma) · `pnpm --filter @portafolio/api test:cov` · `pnpm --filter web test` (unitarias). `test:e2e` necesita PostgreSQL: **solo en CI**, no se corre en la PC. Detalle en `apps/api/README.md` y `apps/web/README.md`.
 
-Frontend: `VITE_DATA_SOURCE` (`mock` en desarrollo, `graphql` por defecto en un build de producción) y `VITE_DEV_API` (a dónde reenvía Vite `/api`) en `apps/web/.env`; ver `.env.example`.
+Frontend: `VITE_DATA_SOURCE` (`mock` en desarrollo, `graphql` por defecto en un build de producción) y `VITE_DEV_API` (a dónde reenvía Vite `/api`) en `apps/web/.env`; ver `apps/web/.env.example`.
+Despliegue: `docker-compose.server.yml` (db, api y web detrás de Caddy) con las variables de `.env.example` de la raíz; las imágenes las construye y publica el CI (job `humo` + `docker`). Dockerfile en `apps/api/` y `apps/web/`, nunca se construyen en la PC; `scripts/humo-imagenes.sh` es la prueba de humo que corre CI.
 `pnpm` bloquea los scripts de instalación: las excepciones están en `allowBuilds` de `pnpm-workspace.yaml`.
 
 ## Forma de trabajo

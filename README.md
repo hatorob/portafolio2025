@@ -1,20 +1,38 @@
 # PORTAFOLIO 2025
 
-Este portafolio es una actualización y renovación del portafolio 2024.
+Actualización y renovación del portafolio 2024: de un sitio visual en Angular a un portafolio **full stack totalmente administrable** (perfil, experiencias, proyectos, blogs e imágenes), con filtros por sección.
 
-Actualizaciones.
-1. Migrar tecnología de Angular a React.
-2. Ya no será un portafolio visual "FRONTEND" - será un portafolio totalmente administrable "FULL STACK"
-3. Se agregará las secciones de blogs, desafios.
-4. Todo será totalmente administrable, desde la subida de imagenes, experiencias laborales, proyectos, blogs y desafios.
-5. Se agregara filtros para la secciones de proyectos, blogs y desafios.
+Monorepo con pnpm:
 
+| Carpeta | Qué es |
+|---|---|
+| [`apps/web`](apps/web/README.md) | Frontend: React 18, Vite, TanStack Query, Zustand y SCSS |
+| [`apps/api`](apps/api/README.md) | API: NestJS, GraphQL, Prisma 7 y PostgreSQL |
+| `packages/shared` | Esquemas Zod y tipos compartidos |
+| [`docs/plan-migracion.md`](docs/plan-migracion.md) | Plan, decisiones y estado de la migración desde AWS Amplify |
 
-##Frontend
+## Desarrollo
 
-###dependencies
+Requiere Node 24 y pnpm 12.
+
+```bash
+pnpm install
+pnpm dev          # frontend con datos de ejemplo (no necesita API ni base de datos)
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
 ```
-npm i @tanstack/react-query
-npm i react-router-dom
-npm i @types/react-router-dom
-```
+
+Las pruebas e2e de la API necesitan PostgreSQL y corren solo en GitHub Actions. Cómo probar el frontend contra una API real: [`apps/web/README.md`](apps/web/README.md).
+
+## Despliegue
+
+Corre en un servidor propio con Docker, detrás de Caddy. [`docker-compose.server.yml`](docker-compose.server.yml) levanta `db` (PostgreSQL), `api` y `web` (nginx, que sirve la SPA y reenvía `/api`); solo `web` se conecta a la red de Caddy y no se publica ningún puerto.
+
+- Las imágenes las construye GitHub Actions y las publica en GHCR al hacer merge a `main`, después de las pruebas y de una prueba de humo ([`scripts/humo-imagenes.sh`](scripts/humo-imagenes.sh)).
+- En el servidor: copiar [`.env.example`](.env.example) a `.env` con valores reales y levantar el compose.
+- Primera vez, crear el único usuario administrador: `docker compose -f docker-compose.server.yml exec api node dist/scripts/seed.js`.
+- Caddy apunta a `reverse_proxy portafolio-web:80`.
+
+No hay registro público: el administrador es el único usuario. El estado de la migración y lo que falta por verificar está en [`docs/plan-migracion.md`](docs/plan-migracion.md).

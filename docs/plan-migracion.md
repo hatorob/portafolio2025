@@ -11,7 +11,8 @@ Cada fase sigue el mismo ciclo: plan → OK del dueño → implementar → verif
 | 1 | Monorepo y frontend desbloqueado | ✅ hecha (`a532a32`, `a2d0eaa`) |
 | 2 | Backend (`apps/api`) | ✅ hecha en código (`0996eec` … `f103b38`); **falta ver los e2e en verde en CI** |
 | 3 | Frontend real contra la API | ✅ hecha en código (`593ead5` … `5cc78fe`); **sin probar contra la API real** |
-| 4+ | Ver "Fases siguientes" | ⏳ **siguiente** (por confirmar) |
+| 4 | Contenedores y CI | ✅ hecha en código (`20177b9` … este commit); **ningún Dockerfile se ha construido ni el CI ha corrido** |
+| 5+ | Ver "Fases siguientes" | ⏳ **siguiente** (por confirmar) |
 
 ## Objetivo
 
@@ -115,12 +116,46 @@ Documentación de uso en [`apps/web/README.md`](../apps/web/README.md). Seis pas
 - Subida a medias (avatar y luego CV): si la segunda falla, el primer archivo queda huérfano.
 - Las opciones de tecnología de `/proyectos` y `/blogs` están escritas a mano (React, Angular).
 - Sin cookie válida el panel muestra el login, también ante un fallo de red pasajero.
-- Quedan sin actualizar el `README.md` de la raíz y el borrado de `amplify/` (Cierre).
+- Queda el borrado de `amplify/` (Cierre).
+
+## Fase 4: contenedores y CI ✅
+
+Seis pasos, cada uno con su commit:
+
+| Paso | Qué | Commit |
+|---|---|---|
+| 1 | Imagen de la API: multi-stage, `pnpm deploy --prod`, usuario `node`, `prisma migrate deploy` al arrancar | `20177b9` |
+| 2 | Imagen del web: Vite + nginx, proxy `/api`, cabeceras de seguridad, IP real del visitante | `16a26e5` |
+| 3 | `docker-compose.server.yml` (db, api, web; redes `interna` y `proxy`) y `.env.example` de despliegue | `2cfb8be` |
+| 4 | CI: job `docker` (construye en PR, publica en GHCR solo en `main`) | `3547c46` |
+| 5 | CI: prueba de humo de las imágenes (`scripts/humo-imagenes.sh`) antes de publicar | `0a60354` |
+| 6 | Documentación: README de la raíz, este plan, `CLAUDE.md` | este commit |
+
+### Decisiones tomadas
+
+- Caddy solo ve el `web` (alias `portafolio-web`, puerto 80); el nginx del web reenvía `/api` a la API, que vive solo en la red `interna`. El navegador ve un único origen (la cookie es `SameSite=Strict`).
+- nginx pasa `X-Forwarded-For` tal como lo arma Caddy (sin añadir su IP): la API usa `trust proxy = 1` y limita el login por IP. **Si se cambia a Cloudflare Tunnel hay que revisar esa cadena.**
+- La CSP permite Google Fonts (lo que carga `index.html`); alojar las fuentes en el repo es una mejora pendiente (`shortcut:` en `apps/web/security-headers.conf`).
+- Sin versionado (release-please): las imágenes llevan el `sha` y `main`.
+- El job `humo` bloquea la publicación: `docker` depende de él.
+
+### Pendiente de verificar
+
+- **Nada se ha ejecutado.** Los Dockerfile, nginx, el compose y el script de humo se validaron solo por partes (`pnpm deploy`, build del web y `prisma validate` en carpetas temporales, YAML leído). La primera ejecución real es el CI al subir la rama; es probable que el script de humo o un Dockerfile necesite un ajuste.
+- `@node-rs/argon2` (binario nativo) en alpine/musl.
+- Las acciones de GitHub fijadas por versión mayor y los e2e de la API (Fase 2) siguen sin ejecutarse.
+- La CSP no se ha visto en un navegador.
+- Los paquetes de GHCR nacen privados: hay que dar acceso al servidor (token del job de despliegue o login manual).
+
+### Deuda conocida
+
+- Fuentes de Google (ver arriba).
+- Las variables `SEED_OWNER_*` quedan en el entorno de la API mientras estén en el `.env` del servidor: borrarlas después del seed.
+- Sin copias de seguridad de la base ni del volumen de archivos (a decidir en la Fase 5).
 
 ## Fases siguientes (propuesta, por confirmar)
 
 Estas fases no están definidas por el dueño; son un borrador según el contexto inicial.
 
-- **Fase 4: contenedores y CI.** Imágenes de `web` y `api`, `docker-compose.server.yml` en la red `proxy`, health checks, GitHub Actions con servicio postgres para las e2e y publicación de imágenes en GHCR. Los Dockerfile se escriben sin construirlos en la PC.
 - **Fase 5: despliegue.** Runner self-hosted que llama a un script fijo del servidor, creación del admin con el seed, carga del contenido real y, después, el túnel público.
-- **Cierre:** borrar `amplify/`, actualizar el README y retirar el soporte mock del arranque de producción.
+- **Cierre:** borrar `amplify/` y retirar el soporte mock del arranque de producción (el README de la raíz ya se actualizó en la Fase 4).
