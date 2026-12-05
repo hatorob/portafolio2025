@@ -10,6 +10,7 @@ import { BlogsModule } from './blogs/blogs.module.js';
 import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
 import { type Env, validateEnv } from './config/env.schema.js';
 import { ExperiencesModule } from './experiences/experiences.module.js';
+import { FilesModule } from './files/files.module.js';
 import { graphqlConfig } from './graphql/graphql-config.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -44,6 +45,7 @@ const REQUEST_ID = /^[\w-]{1,64}$/;
     PrismaModule,
     AuthModule,
     HealthModule,
+    FilesModule,
     ProjectsModule,
     BlogsModule,
     ExperiencesModule,
