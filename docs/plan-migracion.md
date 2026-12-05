@@ -68,7 +68,7 @@ Documentación de uso en [`apps/api/README.md`](../apps/api/README.md). Se hizo 
 | 5 | GraphQL: CRUD de perfil, proyectos, experiencias y blogs | `2d4b11f` |
 | 6 | Archivos: subida (solo ADMIN), lectura pública, borrado | `34f10be` |
 | 7 | Pruebas e2e contra PostgreSQL y workflow de CI | `f103b38` |
-| 8 | Documentación: `.env.example`, README de la API, este plan | este commit |
+| 8 | Documentación: `.env.example`, README de la API, este plan | `55f595c` |
 
 ### Pendiente de verificar (lo único que Fase 2 no pudo comprobar en la PC)
 
@@ -95,7 +95,7 @@ Documentación de uso en [`apps/web/README.md`](../apps/web/README.md). Seis pas
 | 3 | Repositorios GraphQL de proyectos, blogs, experiencias y perfil, con lista blanca de campos y test de contrato | `78ae348` |
 | 4 | Auth y archivos reales, `AuthUser {id, email, role}`, rama `graphql` en el `container`, caché que se reinicia al cambiar de sesión | `67206f4` |
 | 5 | Interfaz: errores de la API en los formularios, estados vacíos, vaciado real de campos, sesión perdida → `/login`, proxy `/api` de Vite | `5cc78fe` |
-| 6 | Documentación: README de web, `CLAUDE.md`, este plan | este commit |
+| 6 | Documentación: README de web, `CLAUDE.md`, este plan | `3fe58eb` |
 
 ### Decisiones tomadas
 
