@@ -2,6 +2,7 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger 
 import type { ApiError } from '@portafolio/shared';
 import type { Request, Response } from 'express';
 import { ZodError } from 'zod';
+import { Prisma } from '../generated/prisma/client.js';
 
 type ErrorBody = Omit<ApiError['error'], 'requestId'>;
 
@@ -20,14 +21,17 @@ const CODE_BY_STATUS: Record<number, string> = {
 const INTERNAL: ErrorBody = { code: 'INTERNAL_ERROR', message: 'Error interno del servidor' };
 
 /**
- * Traduce cualquier error al formato estándar. Es el único lugar que conoce los códigos de Prisma
- * (P2002 → 409, P2025 → 404): se agregan en el paso de Prisma, cuando exista el cliente generado.
+ * Traduce cualquier error al formato estándar. Es el único lugar que conoce los códigos de Prisma.
  * shortcut: solo cubre REST; el GraphQL (paso de contenido) reutilizará esta función desde su formatError.
  */
 export function toApiError(exception: unknown): { status: number; body: ErrorBody } {
   if (exception instanceof ZodError) {
     const details = exception.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
     return { status: 400, body: { code: 'VALIDATION_ERROR', message: 'Datos inválidos', details } };
+  }
+  if (exception instanceof Prisma.PrismaClientKnownRequestError) {
+    if (exception.code === 'P2002') return { status: 409, body: { code: 'CONFLICT', message: 'El registro ya existe' } };
+    if (exception.code === 'P2025') return { status: 404, body: { code: 'NOT_FOUND', message: 'Recurso no encontrado' } };
   }
   if (exception instanceof HttpException) {
     const status = exception.getStatus();

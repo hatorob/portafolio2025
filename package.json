@@ -9,8 +9,9 @@
     "dev": "pnpm --filter web dev",
     "build": "pnpm -r build",
     "build:shared": "pnpm --filter @portafolio/shared build",
-    "lint": "pnpm build:shared && pnpm -r --if-present lint",
-    "typecheck": "pnpm build:shared && pnpm -r --if-present typecheck",
-    "test": "pnpm build:shared && pnpm -r --if-present test"
+    "gen": "pnpm build:shared && pnpm --filter @portafolio/api db:generate",
+    "lint": "pnpm gen && pnpm -r --if-present lint",
+    "typecheck": "pnpm gen && pnpm -r --if-present typecheck",
+    "test": "pnpm gen && pnpm -r --if-present test"
   }
 }

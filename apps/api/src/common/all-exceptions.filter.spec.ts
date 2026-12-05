@@ -1,6 +1,7 @@
 import { ConflictException, ForbiddenException, InternalServerErrorException, ServiceUnavailableException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { Prisma } from '../generated/prisma/client.js';
 import { toApiError } from './all-exceptions.filter.js';
 
 describe('toApiError', () => {
@@ -10,6 +11,15 @@ describe('toApiError', () => {
     expect(status).toBe(400);
     expect(body.code).toBe('VALIDATION_ERROR');
     expect(body.details).toEqual([{ path: 'title', message: expect.any(String) }]);
+  });
+
+  it('traduce los errores de Prisma sin exponer su mensaje', () => {
+    const prismaError = (code: string) =>
+      new Prisma.PrismaClientKnownRequestError('Unique constraint failed on the fields: (`slug`) en project', { code, clientVersion: '7.10.1' });
+    expect(toApiError(prismaError('P2002'))).toEqual({ status: 409, body: { code: 'CONFLICT', message: 'El registro ya existe' } });
+    expect(toApiError(prismaError('P2025'))).toEqual({ status: 404, body: { code: 'NOT_FOUND', message: 'Recurso no encontrado' } });
+    // Cualquier otro código de Prisma es un error interno: nada de detalles al cliente.
+    expect(toApiError(prismaError('P2003'))).toEqual({ status: 500, body: { code: 'INTERNAL_ERROR', message: 'Error interno del servidor' } });
   });
 
   it('usa el código estándar del estado HTTP', () => {

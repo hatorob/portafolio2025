@@ -2,6 +2,9 @@ packages:
   - apps/*
   - packages/*
 
+# Paquetes que pueden ejecutar scripts al instalarse (pnpm los bloquea por defecto).
 allowBuilds:
+  '@prisma/engines': true
+  prisma: true
   esbuild: true
-  "@parcel/watcher": false
+  '@parcel/watcher': false

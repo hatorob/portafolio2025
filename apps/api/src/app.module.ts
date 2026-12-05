@@ -6,6 +6,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
 import { type Env, validateEnv } from './config/env.schema.js';
 import { HealthModule } from './health/health.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
 
 // Solo se acepta un X-Request-Id corto y sin caracteres raros: el valor termina en los logs.
 const REQUEST_ID = /^[\w-]{1,64}$/;
@@ -31,6 +32,7 @@ const REQUEST_ID = /^[\w-]{1,64}$/;
         },
       }),
     }),
+    PrismaModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
