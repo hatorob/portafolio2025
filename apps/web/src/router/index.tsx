@@ -14,7 +14,13 @@ import { BlogsAdmin } from "../admin/pages/BlogsAdmin/BlogsAdmin";
 import ProfileAdmin from "../admin/pages/ProfileAdmin/ProfileAdmin";
 
 
+// La galería de componentes solo existe en desarrollo: en producción la ruta no se registra y Vite descarta el código.
+const rutasDesarrollo = import.meta.env.DEV
+    ? [{ path: "/__sistema", lazy: async () => ({ Component: (await import("../pages/Sistema/Sistema")).Sistema }) }]
+    : [];
+
 export const router = createBrowserRouter([
+    ...rutasDesarrollo,
     {
         path: "/login",
         element: <Login />
