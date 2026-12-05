@@ -3,6 +3,8 @@ import type { BlogRepository } from "../domain/repositories/BlogRepository";
 import type { ExperienceRepository } from "../domain/repositories/ExperienceRepository";
 import type { ProfileRepository } from "../domain/repositories/ProfileRepository";
 import type { ProjectRepository } from "../domain/repositories/ProjectRepository";
+import type { SiteRepository } from "../domain/repositories/SiteRepository";
+import type { SkillGroupRepository } from "../domain/repositories/SkillGroupRepository";
 import type { StorageService } from "../domain/services/StorageService";
 import { createGraphqlClient } from "./graphql/client";
 import { SessionManager } from "./graphql/session";
@@ -13,6 +15,10 @@ import { ExperienceGraphqlRepository } from "./repositories/ExperienceGraphqlRep
 import { HttpStorageService } from "./repositories/HttpStorageService";
 import { ProfileGraphqlRepository } from "./repositories/ProfileGraphqlRepository";
 import { ProjectGraphqlRepository } from "./repositories/ProjectGraphqlRepository";
+import { SiteGraphqlRepository } from "./repositories/SiteGraphqlRepository";
+import { SkillGroupGraphqlRepository } from "./repositories/SkillGroupGraphqlRepository";
+import { SiteMockRepository } from "./repositories/SiteMockRepository";
+import { SkillGroupMockRepository } from "./repositories/SkillGroupMockRepository";
 import { BlogMockRepository } from "./repositories/BlogMockRepository";
 import { ExperienceMockRepository } from "./repositories/ExperienceMockRepository";
 import { ProfileMockRepository } from "./repositories/ProfileMockRepository";
@@ -24,6 +30,8 @@ export interface Container {
   blogs: BlogRepository;
   experiences: ExperienceRepository;
   profiles: ProfileRepository;
+  site: SiteRepository;
+  skillGroups: SkillGroupRepository;
   auth: AuthRepository;
   storage: StorageService;
 }
@@ -38,6 +46,8 @@ function build(): Container {
       blogs: new BlogMockRepository(),
       experiences: new ExperienceMockRepository(),
       profiles: new ProfileMockRepository(),
+      site: new SiteMockRepository(),
+      skillGroups: new SkillGroupMockRepository(),
       auth: new AuthMockRepository(),
       storage: new MockStorageService(),
     };
@@ -50,6 +60,8 @@ function build(): Container {
     blogs: new BlogGraphqlRepository(request),
     experiences: new ExperienceGraphqlRepository(request),
     profiles: new ProfileGraphqlRepository(request),
+    site: new SiteGraphqlRepository(request),
+    skillGroups: new SkillGroupGraphqlRepository(request),
     auth: new AuthHttpRepository(session),
     storage: new HttpStorageService(session),
   };
