@@ -9,6 +9,9 @@ Monorepo con pnpm:
 | [`apps/web`](apps/web/README.md) | Frontend: React 18, Vite, TanStack Query, Zustand y SCSS |
 | [`apps/api`](apps/api/README.md) | API: NestJS, GraphQL, Prisma 7 y PostgreSQL |
 | `packages/shared` | Esquemas Zod y tipos compartidos |
+| [`docs/funcionamiento.md`](docs/funcionamiento.md) | Cómo funciona hoy: arquitectura, modelo de datos y qué es administrable |
+| [`docs/ux-diseno.md`](docs/ux-diseno.md) | Diagnóstico UI/UX y propuesta de mejora de la web |
+| [`docs/servidor.md`](docs/servidor.md) | Puesta en marcha y despliegue en el servidor |
 | [`docs/plan-migracion.md`](docs/plan-migracion.md) | Plan, decisiones y estado de la migración desde AWS Amplify |
 
 ## Desarrollo
