@@ -71,7 +71,7 @@ describe('login', () => {
 });
 
 describe('sitio', () => {
-  const seccion = { visible: true, navLabel: 'Inicio', kicker: 'k', title: 't', subtitle: '' };
+  const seccion = { visible: true, navLabel: 'Inicio', kicker: 'k', title: 't', titleHighlight: '', subtitle: '' };
   const secciones = { experience: seccion, projects: seccion, skills: seccion, blog: seccion, contact: seccion };
 
   it('admite una edición parcial y rechaza más de 4 cifras', () => {

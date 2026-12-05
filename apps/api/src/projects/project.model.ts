@@ -23,6 +23,7 @@ export class Project {
   @Field(() => GraphQLISODateTime, { nullable: true }) publishedAt?: Date | null;
   @Field(() => ProjectType, { nullable: true }) type?: keyof typeof ProjectType | null;
   @Field(() => Int) priority!: number;
+  @Field(() => String, { nullable: true }) impact?: string | null;
   /** Solo lo ve el ADMIN. */
   @Field(() => String, { nullable: true }) adminEmail?: string | null;
   @Field(() => GraphQLISODateTime) createdAt!: Date;
@@ -43,6 +44,7 @@ export class CreateProjectInput {
   @Field(() => String, { nullable: true }) publishedAt?: string | null;
   @Field(() => ProjectType, { nullable: true }) type?: keyof typeof ProjectType | null;
   @Field(() => Int, { nullable: true }) priority?: number;
+  @Field(() => String, { nullable: true }) impact?: string | null;
   @Field(() => String, { nullable: true }) adminEmail?: string | null;
 }
 
@@ -61,6 +63,7 @@ export class UpdateProjectInput {
   @Field(() => String, { nullable: true }) publishedAt?: string | null;
   @Field(() => ProjectType, { nullable: true }) type?: keyof typeof ProjectType | null;
   @Field(() => Int, { nullable: true }) priority?: number;
+  @Field(() => String, { nullable: true }) impact?: string | null;
   @Field(() => String, { nullable: true }) adminEmail?: string | null;
 }
 

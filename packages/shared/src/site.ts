@@ -17,6 +17,8 @@ export const siteSectionSchema = z.object({
   navLabel: text(40),
   kicker: text(80),
   title: text(120),
+  /** Parte del título que se resalta con el acento (vacío = ninguna). */
+  titleHighlight: z.string().trim().max(120),
   subtitle: z.string().trim().max(400),
 });
 export type SiteSection = z.infer<typeof siteSectionSchema>;
