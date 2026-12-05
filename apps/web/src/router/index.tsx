@@ -11,6 +11,8 @@ import { Login } from "../pages/Login/Login";
 import { HomeAdmin } from "../admin/pages/HomeAdmin/HomeAdmin";
 import { ExperiencesAdmin } from "../admin/pages/ExperiencesAdmin/ExperiencesAdmin";
 import { ProjectAdmin } from "../admin/pages/ProjectsAdmin/ProjectAdmin";
+import { SiteAdmin } from "../admin/pages/SiteAdmin/SiteAdmin";
+import { SkillsAdmin } from "../admin/pages/SkillsAdmin/SkillsAdmin";
 import { BlogsAdmin } from "../admin/pages/BlogsAdmin/BlogsAdmin";
 import ProfileAdmin from "../admin/pages/ProfileAdmin/ProfileAdmin";
 
@@ -61,6 +63,14 @@ export const router = createBrowserRouter([
             {
                 path: "/admin", 
                 element: <HomeAdmin />
+            },
+            {
+                path: "/admin/sitio",
+                element: <SiteAdmin />
+            },
+            {
+                path: "/admin/habilidades",
+                element: <SkillsAdmin />
             },
             {
                 path: "/admin/perfil", 
