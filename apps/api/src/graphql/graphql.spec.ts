@@ -11,6 +11,9 @@ import {
   updateExperienceSchema,
   updateProfileSchema,
   updateProjectSchema,
+  createSkillGroupSchema,
+  updateSiteContentSchema,
+  updateSkillGroupSchema,
 } from '@portafolio/shared';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { GraphQLSchema } from 'graphql';
@@ -19,10 +22,12 @@ import { BlogsResolver } from '../blogs/blogs.resolver.js';
 import { ExperiencesResolver } from '../experiences/experiences.resolver.js';
 import { ProfileResolver } from '../profile/profile.resolver.js';
 import { ProjectsResolver } from '../projects/projects.resolver.js';
+import { SiteResolver } from '../site/site.resolver.js';
+import { SkillGroupsResolver } from '../skill-groups/skill-groups.resolver.js';
 import { formatGraphqlError } from './format-error.js';
 import { maxRootFields } from './max-root-fields.js';
 
-const resolvers = [ProjectsResolver, BlogsResolver, ExperiencesResolver, ProfileResolver];
+const resolvers = [ProjectsResolver, BlogsResolver, ExperiencesResolver, ProfileResolver, SiteResolver, SkillGroupsResolver];
 
 describe('esquema GraphQL', () => {
   let schema: GraphQLSchema;
@@ -43,16 +48,19 @@ describe('esquema GraphQL', () => {
     ['UpdateExperienceInput', updateExperienceSchema],
     ['CreateProfileInput', createProfileSchema],
     ['UpdateProfileInput', updateProfileSchema],
+    ['UpdateSiteContentInput', updateSiteContentSchema],
+    ['CreateSkillGroupInput', createSkillGroupSchema],
+    ['UpdateSkillGroupInput', updateSkillGroupSchema],
   ])('%s tiene los mismos campos que su esquema Zod', (name, zod) => {
     const fields = Object.keys((schema.getType(name) as GraphQLInputObjectType).getFields()).sort();
     expect(fields).toEqual(Object.keys(zod.shape).sort());
   });
 
-  it('expone las 4 lecturas y las 12 mutaciones esperadas', () => {
+  it('expone las 6 lecturas y las 16 mutaciones esperadas', () => {
     expect(Object.keys((schema.getQueryType() as GraphQLObjectType).getFields()).sort()).toEqual(
-      ['blog', 'blogs', 'experience', 'experiences', 'profile', 'profiles', 'project', 'projects'],
+      ['blog', 'blogs', 'experience', 'experiences', 'profile', 'profiles', 'project', 'projects', 'siteContent', 'skillGroups'],
     );
-    expect(Object.keys((schema.getMutationType() as GraphQLObjectType).getFields())).toHaveLength(12);
+    expect(Object.keys((schema.getMutationType() as GraphQLObjectType).getFields())).toHaveLength(16);
   });
 });
 

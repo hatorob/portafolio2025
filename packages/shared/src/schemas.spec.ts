@@ -6,6 +6,8 @@ import {
   loginSchema,
   projectListOptionsSchema,
   storageKeySchema,
+  createSkillGroupSchema,
+  updateSiteContentSchema,
   updateProjectSchema,
   updateProfileSchema,
 } from './index.js';
@@ -65,5 +67,37 @@ describe('lectura', () => {
 describe('login', () => {
   it('normaliza el correo', () => {
     expect(loginSchema.parse({ email: '  Admin@Example.COM ', password: 'x' }).email).toBe('admin@example.com');
+  });
+});
+
+describe('sitio', () => {
+  const seccion = { visible: true, navLabel: 'Inicio', kicker: 'k', title: 't', titleHighlight: '', subtitle: '' };
+  const secciones = { experience: seccion, projects: seccion, skills: seccion, blog: seccion, contact: seccion };
+
+  it('admite una edición parcial y rechaza más de 4 cifras', () => {
+    expect(updateSiteContentSchema.safeParse({ heroKicker: 'Hola' }).success).toBe(true);
+    const cifras = Array.from({ length: 5 }, () => ({ value: '1', label: 'x' }));
+    expect(updateSiteContentSchema.safeParse({ stats: cifras }).success).toBe(false);
+  });
+
+  it('rechaza un acento fuera de la lista y exige las cinco secciones', () => {
+    expect(updateSiteContentSchema.safeParse({ accent: '#FF00FF' }).success).toBe(false);
+    expect(updateSiteContentSchema.safeParse({ accent: '#8B7CF6' }).success).toBe(true);
+    expect(updateSiteContentSchema.safeParse({ sections: secciones }).success).toBe(true);
+    expect(updateSiteContentSchema.safeParse({ sections: { experience: seccion } }).success).toBe(false);
+  });
+
+  it('la imagen Open Graph solo puede ser de la carpeta site', () => {
+    expect(updateSiteContentSchema.safeParse({ ogImageKey: `projects/${UUID}.png` }).success).toBe(false);
+    expect(updateSiteContentSchema.safeParse({ ogImageKey: `site/${UUID}.png` }).success).toBe(true);
+  });
+
+  it('un grupo de habilidades nuevo lleva orden e items por defecto', () => {
+    expect(createSkillGroupSchema.parse({ name: 'Frontend' })).toEqual({ name: 'Frontend', order: 0, items: [] });
+  });
+
+  it('impact se acepta en un proyecto y se limita a 200 caracteres', () => {
+    expect(updateProjectSchema.safeParse({ impact: '-40 % en tiempo' }).success).toBe(true);
+    expect(updateProjectSchema.safeParse({ impact: 'x'.repeat(201) }).success).toBe(false);
   });
 });

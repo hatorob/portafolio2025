@@ -16,6 +16,8 @@ import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProfileModule } from './profile/profile.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
+import { SiteModule } from './site/site.module.js';
+import { SkillGroupsModule } from './skill-groups/skill-groups.module.js';
 
 // Solo se acepta un X-Request-Id corto y sin caracteres raros: el valor termina en los logs.
 const REQUEST_ID = /^[\w-]{1,64}$/;
@@ -50,6 +52,8 @@ const REQUEST_ID = /^[\w-]{1,64}$/;
     BlogsModule,
     ExperiencesModule,
     ProfileModule,
+    SiteModule,
+    SkillGroupsModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })

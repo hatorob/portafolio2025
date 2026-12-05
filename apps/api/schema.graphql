@@ -80,6 +80,7 @@ input CreateProjectInput {
   demoUrl: String
   featured: Boolean
   imageKey: String
+  impact: String
   priority: Int
   published: Boolean
   publishedAt: String
@@ -187,6 +188,7 @@ type Project {
   featured: Boolean!
   id: ID!
   imageKey: String
+  impact: String
   priority: Int!
   published: Boolean!
   publishedAt: DateTime
@@ -289,6 +291,7 @@ input UpdateProjectInput {
   demoUrl: String
   featured: Boolean
   imageKey: String
+  impact: String
   priority: Int
   published: Boolean
   publishedAt: String

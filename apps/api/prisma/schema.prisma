@@ -92,6 +92,8 @@ model Project {
   publishedAt      DateTime?    @map("published_at")
   type             ProjectType?
   priority         Int          @default(0)
+  /// Resultado en una línea que se muestra bajo la descripción.
+  impact           String?
   adminEmail       String?      @map("admin_email")
   createdAt        DateTime     @default(now()) @map("created_at")
   updatedAt        DateTime     @updatedAt @map("updated_at")
@@ -130,4 +132,45 @@ model Blog {
   updatedAt        DateTime  @updatedAt @map("updated_at")
 
   @@map("blog")
+}
+
+/// Textos y ajustes del sitio público. Registro único (id = 1, garantizado por un CHECK en la migración):
+/// la API solo lo lee y lo actualiza; los valores iniciales los carga una migración.
+model SiteContent {
+  id                    Int      @id @default(1)
+  heroKicker            String   @map("hero_kicker")
+  heroAvailable         Boolean  @map("hero_available")
+  heroAvailabilityLabel String   @map("hero_availability_label")
+  heroHeadline          String   @map("hero_headline")
+  heroHeadlineHighlight String   @map("hero_headline_highlight")
+  heroIntro             String   @map("hero_intro")
+  heroPrimaryCtaLabel   String   @map("hero_primary_cta_label")
+  heroSecondaryCtaLabel String   @map("hero_secondary_cta_label")
+  terminalCommand       String   @map("terminal_command")
+  /// [{ value, label }], máximo 4.
+  stats                 Json
+  /// { experience, projects, skills, blog, contact }: cada una { visible, navLabel, kicker, title, subtitle }.
+  sections              Json
+  footerText            String   @map("footer_text")
+  seoTitle              String   @map("seo_title")
+  seoDescription        String   @map("seo_description")
+  ogImageKey            String?  @map("og_image_key") // site/<uuid>.<ext>
+  accent                String
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  @@map("site_content")
+}
+
+/// Grupo de habilidades de la Home (p. ej. «Frontend»), ordenable.
+model SkillGroup {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  order     Int      @default(0)
+  items     String[] @default([])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([order])
+  @@map("skill_group")
 }
