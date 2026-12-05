@@ -11,7 +11,7 @@ export const useDeleteExperience = () => {
   return useMutation({
     mutationFn: (id: string) => deleteExperience.execute(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["experience"] });
+      queryClient.invalidateQueries({ queryKey: ["experiences"] });
     },
   });
 };

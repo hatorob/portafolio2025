@@ -11,7 +11,7 @@ export const useDeleteBlog = () => {
   return useMutation({
     mutationFn: (id: string) => deleteBlog.execute(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["blog"] });
+      queryClient.invalidateQueries({ queryKey: ["blogs"] });
     },
   });
 };
