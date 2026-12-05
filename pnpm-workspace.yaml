@@ -8,3 +8,5 @@ allowBuilds:
   prisma: true
   esbuild: true
   '@parcel/watcher': false
+  # Dependencia de Apollo: su postinstall solo instala herramientas de línea de comandos que no usamos.
+  '@apollo/protobufjs': false

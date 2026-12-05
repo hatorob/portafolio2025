@@ -11,7 +11,7 @@ const jwt = new JwtService({ secret: SECRET, signOptions: { algorithm: 'HS256', 
 const admin = { id: '3f2b8c1e-9a4d-4e6b-8f1a-2c7d5e9b0a13', email: 'admin@example.com', role: 'ADMIN' as const };
 
 type Req = { headers: { authorization?: string }; user?: unknown };
-const contextFor = (req: Req) => ({ switchToHttp: () => ({ getRequest: () => req }), getHandler: () => 'handler', getClass: () => 'class' }) as unknown as ExecutionContext;
+const contextFor = (req: Req) => ({ getType: () => 'http', switchToHttp: () => ({ getRequest: () => req }), getHandler: () => 'handler', getClass: () => 'class' }) as unknown as ExecutionContext;
 const reflectorWith = (meta: Record<string, unknown>) => ({ getAllAndOverride: (key: string) => meta[key] }) as unknown as Reflector;
 const prismaWith = (users: object[]) => ({ user: { findUnique: async ({ where }: any) => users.find((u: any) => u.id === where.id) ?? null } }) as never;
 const bearer = (token: string): Req => ({ headers: { authorization: `Bearer ${token}` } });

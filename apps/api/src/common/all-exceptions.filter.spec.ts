@@ -1,8 +1,9 @@
+import type { ArgumentsHost } from '@nestjs/common';
 import { ConflictException, ForbiddenException, InternalServerErrorException, ServiceUnavailableException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { Prisma } from '../generated/prisma/client.js';
-import { toApiError } from './all-exceptions.filter.js';
+import { AllExceptionsFilter, toApiError } from './all-exceptions.filter.js';
 
 describe('toApiError', () => {
   it('traduce un error de Zod a 400 con el detalle por campo', () => {
@@ -44,5 +45,13 @@ describe('toApiError', () => {
       status: 503,
       body: { code: 'SERVICE_UNAVAILABLE', message: 'Base no disponible' },
     });
+  });
+});
+
+describe('AllExceptionsFilter', () => {
+  it('en GraphQL relanza la excepción para que la formatee Apollo, sin tocar la respuesta HTTP', () => {
+    const error = new ForbiddenException();
+    const host = { getType: () => 'graphql', switchToHttp: () => { throw new Error('no debe usarse'); } } as unknown as ArgumentsHost;
+    expect(() => new AllExceptionsFilter().catch(error, host)).toThrow(error);
   });
 });

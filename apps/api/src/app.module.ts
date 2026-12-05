@@ -1,13 +1,20 @@
 import { randomUUID } from 'node:crypto';
+import { ApolloDriver, type ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
+import { GraphQLModule } from '@nestjs/graphql';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from './auth/auth.module.js';
+import { BlogsModule } from './blogs/blogs.module.js';
 import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
 import { type Env, validateEnv } from './config/env.schema.js';
+import { ExperiencesModule } from './experiences/experiences.module.js';
+import { graphqlConfig } from './graphql/graphql-config.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ProfileModule } from './profile/profile.module.js';
+import { ProjectsModule } from './projects/projects.module.js';
 
 // Solo se acepta un X-Request-Id corto y sin caracteres raros: el valor termina en los logs.
 const REQUEST_ID = /^[\w-]{1,64}$/;
@@ -33,9 +40,14 @@ const REQUEST_ID = /^[\w-]{1,64}$/;
         },
       }),
     }),
+    GraphQLModule.forRootAsync<ApolloDriverConfig>({ driver: ApolloDriver, inject: [ConfigService], useFactory: graphqlConfig }),
     PrismaModule,
     AuthModule,
     HealthModule,
+    ProjectsModule,
+    BlogsModule,
+    ExperiencesModule,
+    ProfileModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })

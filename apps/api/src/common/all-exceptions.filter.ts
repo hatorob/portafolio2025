@@ -50,6 +50,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost): void {
+    // En GraphQL no hay respuesta HTTP que escribir: se relanza y formatGraphqlError (graphql/format-error.ts) lo traduce.
+    if (host.getType<string>() === 'graphql') throw exception;
     const http = host.switchToHttp();
     const req = http.getRequest<Request & { id?: unknown }>();
     const { status, body } = toApiError(exception);
