@@ -1,0 +1,23 @@
+.ui-cabecera {
+  margin-bottom: var(--espacio-12);
+
+  &__kicker {
+    margin: 0 0 var(--espacio-3);
+    color: var(--color-acento);
+    font: 500 var(--texto-14) / 1.4 var(--fuente-mono);
+  }
+  &__titulo {
+    margin: 0;
+    color: var(--color-texto);
+    font: 700 var(--texto-48) / 1.1 var(--fuente-titulo);
+    letter-spacing: -0.02em;
+    text-align: left;
+    @media (max-width: 640px) { font-size: var(--texto-30); }
+  }
+  &__subtitulo {
+    max-width: 640px;
+    margin: var(--espacio-4) 0 0;
+    color: var(--color-texto-apagado);
+    font: 400 var(--texto-18) / 1.6 var(--fuente-texto);
+  }
+}

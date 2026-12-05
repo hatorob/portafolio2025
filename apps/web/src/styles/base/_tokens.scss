@@ -1,0 +1,88 @@
+// Tokens del sistema visual "Del cable al código" (CLAUDE.md > Sistema visual).
+// Todo valor visual de los componentes nuevos sale de aquí. Las pruebas de contraste leen este archivo.
+// shortcut: el html usa font-size 62.5% (heredado), así que los tamaños van en px; migrar a rem cuando se retire el SCSS antiguo.
+
+:root {
+  // Color
+  --color-fondo: #070b12;
+  --color-superficie: #0f1623;
+  --color-superficie-2: #141d2e;
+  --color-superficie-hundida: #0c121d;
+  --color-texto: #e8eef5;
+  --color-texto-suave: #c9d3df;
+  --color-texto-apagado: #8a97aa;
+  --color-acento: #2dd4f0;
+  --color-sobre-acento: #070b12;
+  --color-senal: #3ddc97;
+  --color-aviso: #f5b748;
+  --color-error: #ff8a80;
+  --color-borde: #1e2a3d;
+  --color-borde-fuerte: #243044;
+  --color-borde-campo: #36465f; // solo decorativo (2,06:1)
+  --color-borde-control: #5b6b84; // campos, botón secundario, selector (≥3:1)
+  --color-divisor: #1a2332;
+
+  // Tipografía
+  --fuente-titulo: 'Space Grotesk', system-ui, sans-serif;
+  --fuente-texto: 'Inter', system-ui, sans-serif;
+  --fuente-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --texto-12: 12px;
+  --texto-13: 13px;
+  --texto-14: 14px;
+  --texto-15: 15px;
+  --texto-16: 16px;
+  --texto-18: 18px;
+  --texto-20: 20px;
+  --texto-22: 22px;
+  --texto-24: 24px;
+  --texto-30: 30px;
+  --texto-40: 40px;
+  --texto-48: 48px;
+  --texto-56: 56px;
+  --texto-72: 72px;
+
+  // Forma
+  --radio-xs: 6px;
+  --radio-sm: 8px;
+  --radio-md: 10px;
+  --radio-lg: 12px;
+  --radio-xl: 16px;
+  --radio-2xl: 20px;
+  --radio-3xl: 24px;
+  --radio-4xl: 28px;
+  --radio-pill: 999px;
+
+  // Espaciado (múltiplos de 4 y 8)
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 20px;
+  --espacio-6: 24px;
+  --espacio-8: 32px;
+  --espacio-10: 40px;
+  --espacio-12: 48px;
+  --espacio-16: 64px;
+  --espacio-24: 96px;
+  --espacio-28: 112px;
+
+  --contenedor: 1200px;
+  --contenedor-lateral: 32px;
+
+  // Movimiento
+  --transicion-rapida: 150ms ease;
+  --transicion: 250ms ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicion-rapida: 0ms;
+    --transicion: 0ms;
+  }
+}
