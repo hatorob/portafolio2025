@@ -10,3 +10,10 @@ allowBuilds:
   '@parcel/watcher': false
   # Dependencia de Apollo: su postinstall solo instala herramientas de línea de comandos que no usamos.
   '@apollo/protobufjs': false
+# Parches de seguridad de dependencias transitivas que sus paquetes padre aún no actualizan (pnpm audit):
+# - @graphql-tools/utils (vía @apollo/server): prototype pollution en mergeIncrementalResult.
+# - effect (vía prisma > @prisma/config): ReDoS en Schema.TemplateLiteral.
+# Quitar cada línea cuando Apollo y Prisma suban sus versiones.
+overrides:
+  '@graphql-tools/utils@>=10.10.1 <=12.0.1': '^12.0.2'
+  'effect@<=3.22.0': '^3.22.1'

@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Una ejecución nueva sobre la misma rama cancela la anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Solo lectura: ningún paso de CI necesita escribir en el repositorio.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, tipos, tests unitarios y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # La versión de pnpm sale del campo packageManager del package.json.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Falla con vulnerabilidades altas o críticas en dependencias de producción.
+      - run: pnpm audit --prod --audit-level high
+      # Compila @portafolio/shared y genera el cliente de Prisma (no necesita base de datos).
+      - run: pnpm gen
+      - run: pnpm -r --if-present lint
+      - run: pnpm -r --if-present typecheck
+      - run: pnpm --filter @portafolio/shared test
+      # Con cobertura: los umbrales están en apps/api/vitest.config.ts.
+      - run: pnpm --filter @portafolio/api test:cov
+      - run: pnpm build
+
+  e2e:
+    name: Pruebas e2e de la API (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # El nombre debe terminar en _e2e: el global-setup borra y recrea esa base en cada ejecución.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/portafolio_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm gen
+      # Crea la base, aplica las migraciones (prisma migrate deploy) y corre las pruebas.
+      - run: pnpm --filter @portafolio/api test:e2e

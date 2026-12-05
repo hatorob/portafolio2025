@@ -22,7 +22,7 @@ const INTERNAL: ErrorBody = { code: 'INTERNAL_ERROR', message: 'Error interno de
 
 /**
  * Traduce cualquier error al formato estándar. Es el único lugar que conoce los códigos de Prisma.
- * shortcut: solo cubre REST; el GraphQL (paso de contenido) reutilizará esta función desde su formatError.
+ * La usan el filtro de REST (abajo) y formatGraphqlError (graphql/format-error.ts).
  */
 export function toApiError(exception: unknown): { status: number; body: ErrorBody } {
   if (exception instanceof ZodError) {
