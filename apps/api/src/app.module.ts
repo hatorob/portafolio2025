@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_FILTER } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
+import { AuthModule } from './auth/auth.module.js';
 import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
 import { type Env, validateEnv } from './config/env.schema.js';
 import { HealthModule } from './health/health.module.js';
@@ -33,6 +34,7 @@ const REQUEST_ID = /^[\w-]{1,64}$/;
       }),
     }),
     PrismaModule,
+    AuthModule,
     HealthModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],

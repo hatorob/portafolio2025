@@ -1,10 +1,12 @@
 import { access, constants, mkdir } from 'node:fs/promises';
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Public } from '../auth/decorators.js';
 import type { Env } from '../config/env.schema.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Controller('health')
+@Public()
 export class HealthController {
   constructor(
     private readonly config: ConfigService<Env, true>,
