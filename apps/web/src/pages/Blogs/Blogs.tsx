@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { BlogEntry } from '../../components/home/BlogEntry'
 import { Field, Input, Section, SectionHeader, Select, StatusBlock } from '../../components/ui'
 import { useBlogs } from '../../hooks/blogs/useBlogs'
+import { usePageHead } from '../../hooks/site/usePageHead'
 import { useSiteContent } from '../../hooks/site/useSiteContent'
 import '../listado.scss'
 
@@ -10,6 +11,7 @@ const ALL = { filter: { published: true }, limit: 100, orderBy: { field: 'publis
 
 export const Blogs = () => {
   const { data: site } = useSiteContent()
+  usePageHead({ title: site?.sections.blog.title ?? 'Blog' })
   const { data, isLoading, isError, refetch } = useBlogs(ALL)
   const [search, setSearch] = useState('')
   const [skill, setSkill] = useState('')

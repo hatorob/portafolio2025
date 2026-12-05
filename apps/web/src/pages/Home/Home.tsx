@@ -14,6 +14,7 @@ import { useExperiences } from '../../hooks/experiences/useExperiences'
 import { useProfiles } from '../../hooks/profiles/useProfiles'
 import { useSiteContent } from '../../hooks/site/useSiteContent'
 import { useSkillGroups } from '../../hooks/skillGroups/useSkillGroups'
+import { usePageHead } from '../../hooks/site/usePageHead'
 import { useStorageUrl } from '../../hooks/storage/useStorageUrl'
 import { hopsOf, terminalLines } from '../../lib/home'
 
@@ -31,6 +32,7 @@ function useScrollToHash(ready: boolean) {
 
 export const Home = () => {
   const site = useSiteContent()
+  usePageHead()
   const { data: profiles } = useProfiles()
   const me = profiles?.[0]
   const photoUrl = useStorageUrl(me?.photo)

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ProjectCard } from '../../components/home/ProjectsSection'
 import { Field, Input, Section, SectionHeader, Select, StatusBlock } from '../../components/ui'
 import { useProjects } from '../../hooks/projects/useProjects'
+import { usePageHead } from '../../hooks/site/usePageHead'
 import { useSiteContent } from '../../hooks/site/useSiteContent'
 import '../listado.scss'
 
@@ -10,6 +11,7 @@ const ALL = { filter: { published: true }, limit: 100, orderBy: { field: 'priori
 
 export const Projects = () => {
   const { data: site } = useSiteContent()
+  usePageHead({ title: site?.sections.projects.title ?? 'Proyectos' })
   const { data, isLoading, isError, refetch } = useProjects(ALL)
   const [search, setSearch] = useState('')
   const [skill, setSkill] = useState('')

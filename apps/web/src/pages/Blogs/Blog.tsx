@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { Chip, Section, SectionHeader, StatusBlock } from '../../components/ui'
 import { useBlogs } from '../../hooks/blogs/useBlogs'
+import { usePageHead } from '../../hooks/site/usePageHead'
 import { useStorageUrl } from '../../hooks/storage/useStorageUrl'
 import { postDate, readingMinutes } from '../../lib/home'
 import { NotFound } from '../NotFound/NotFound'
@@ -11,6 +12,7 @@ export const Blog = () => {
   const { data, isLoading, isError, refetch } = useBlogs({ filter: { slug, published: true } })
   const blog = data?.[0]
   const cover = useStorageUrl(blog?.coverImageKey)
+  usePageHead(blog ? { title: blog.title, description: blog.shortDescription } : undefined)
 
   if (isLoading) return <Section etiqueta="titulo-articulo"><h1 id="titulo-articulo" className="visually-hidden">Artículo</h1><StatusBlock estado="cargando" /></Section>
   if (isError) return <Section etiqueta="titulo-articulo"><h1 id="titulo-articulo" className="visually-hidden">Artículo</h1><StatusBlock estado="error" alReintentar={() => refetch()} /></Section>

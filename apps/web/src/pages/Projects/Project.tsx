@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { Chip, Section, SectionHeader, StatusBlock } from '../../components/ui'
 import { useProjects } from '../../hooks/projects/useProjects'
+import { usePageHead } from '../../hooks/site/usePageHead'
 import { useStorageUrl } from '../../hooks/storage/useStorageUrl'
 import { NotFound } from '../NotFound/NotFound'
 import './Project.scss'
@@ -12,6 +13,7 @@ export const Project = () => {
   const { data, isLoading, isError, refetch } = useProjects({ filter: { slug, published: true } })
   const project = data?.[0]
   const image = useStorageUrl(project?.imageKey)
+  usePageHead(project ? { title: project.title, description: project.shortDescription } : undefined)
 
   if (isLoading) return <Section etiqueta="titulo-proyecto"><h1 id="titulo-proyecto" className="visually-hidden">Proyecto</h1><StatusBlock estado="cargando" /></Section>
   if (isError) return <Section etiqueta="titulo-proyecto"><h1 id="titulo-proyecto" className="visually-hidden">Proyecto</h1><StatusBlock estado="error" alReintentar={() => refetch()} /></Section>
