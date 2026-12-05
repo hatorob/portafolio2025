@@ -1,4 +1,5 @@
 .ui-seccion {
+  scroll-margin-top: 72px; // la cabecera fija no tapa el título al saltar a un ancla
   padding: var(--espacio-24) 0;
 
   &__contenedor {

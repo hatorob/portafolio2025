@@ -13,6 +13,10 @@ import App from './App.tsx'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { container } from '../core/infraestructure/container'
 import { shouldRetryQuery } from './queryRetry'
+import { applyStoredAccent } from './lib/theme'
+
+// El último acento elegido se aplica antes de pintar, para que el color no cambie de golpe al llegar los datos.
+applyStoredAccent();
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetryQuery } } });
 

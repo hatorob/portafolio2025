@@ -1,0 +1,18 @@
+.cifras {
+  border-bottom: 1px solid var(--color-divisor);
+
+  &__lista {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--espacio-6);
+    max-width: calc(var(--contenedor) + 2 * var(--contenedor-lateral));
+    margin: 0 auto;
+    padding: var(--espacio-10) var(--contenedor-lateral);
+    list-style: none;
+    @media (max-width: 640px) { padding: var(--espacio-8) var(--espacio-5); }
+  }
+
+  &__item { display: flex; flex-direction: column; }
+  &__valor { color: var(--color-texto); font: 600 clamp(28px, 4vw, var(--texto-40)) / 1.15 var(--fuente-titulo); }
+  &__etiqueta { color: var(--color-texto-apagado); font: 400 var(--texto-15) / 1.4 var(--fuente-texto); }
+}

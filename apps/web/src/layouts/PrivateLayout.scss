@@ -1,8 +1,11 @@
-@use '../styles/base//variables' as v;
-@use '../styles/base/mixins' as m;
+.panel {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
 
-.container-admin {
-    display: grid;
-    grid-template-columns: 0.3fr 1fr;
-    gap: 10px;
+  &__contenido { flex: 1; min-width: 0; padding: var(--espacio-10) var(--espacio-8); @media (max-width: 640px) { padding: var(--espacio-6) var(--espacio-4); } }
+
+  @media (max-width: 900px) { flex-direction: column; }
 }

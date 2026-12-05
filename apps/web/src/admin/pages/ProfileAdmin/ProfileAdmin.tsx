@@ -1,101 +1,43 @@
 import type { Profile } from "../../../../core/domain/entities";
 import { useState } from "react";
+import { Button, StatusBlock } from "../../../components/ui";
+import { PageHeader } from "../../components/PageHeader";
+import { EntityRow } from "../../components/EntityRow";
 import { useProfiles } from "../../../hooks/profiles/useProfiles";
 import { ProfileFormModal } from "./ProfileFormModal";
-import { useStorageUrl } from "../../../hooks/storage/useStorageUrl";
-
-const ProfileCard = ({ profile, onClick }: { profile: Profile; onClick: () => void }) => {
-  const avatarUrl = useStorageUrl(profile.avatarKey);
-
-  return (
-    <div
-      onClick={onClick}
-      style={{
-        border: "1px solid #ccc",
-        padding: "12px",
-        marginBottom: "10px",
-        cursor: "pointer",
-      }}
-    >
-      {avatarUrl && (
-        <img
-          src={avatarUrl}
-          alt={profile.fullName}
-          style={{
-            width: "100px",
-            height: "100px",
-            objectFit: "cover",
-            borderRadius: "50%",
-          }}
-        />
-      )}
-
-      <h3>{profile.fullName}</h3>
-      <p>{profile.role}</p>
-      <p>{profile.email}</p>
-      <p>{profile.location}</p>
-    </div>
-  );
-};
+import "../../components/admin.scss";
 
 const ProfileAdmin = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
-
   const { data: profiles = [], isLoading, error } = useProfiles();
 
-  const openCreateModal = () => {
-    setSelectedProfile(null);
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = (profile: Profile) => {
-    setSelectedProfile(profile);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setSelectedProfile(null);
-    setIsModalOpen(false);
-  };
-
-  if (isLoading) return <p>Cargando perfil...</p>;
-  if (error) return <p>Error cargando perfil</p>;
+  const open = (profile: Profile | null) => { setSelectedProfile(profile); setIsModalOpen(true); };
+  const close = () => { setSelectedProfile(null); setIsModalOpen(false); };
 
   return (
-    <div>
-      <h1>Perfil profesional</h1>
+    <>
+      <PageHeader
+        titulo="Perfil"
+        descripcion="Tus datos de contacto, foto, CV y redes."
+        // Solo hay un perfil: crear solo se ofrece mientras no exista.
+        accion={profiles.length === 0 && !isLoading ? <Button onClick={() => open(null)}>Crear perfil</Button> : undefined}
+      />
 
-      {profiles.length === 0 && (
-        <button onClick={openCreateModal}>Crear perfil</button>
+      {isLoading && <StatusBlock estado="cargando" />}
+      {error && <StatusBlock estado="error" mensaje="No se pudo cargar el perfil." />}
+      {!isLoading && !error && profiles.length === 0 && <StatusBlock estado="vacio" mensaje="Aún no hay perfil. Créalo para mostrar tu contacto." />}
+
+      {profiles.length > 0 && (
+        <ul className="admin-lista">
+          {profiles.map((p) => (
+            <EntityRow key={p.id} titulo={p.fullName} meta={[p.role, p.email, p.location].filter(Boolean).join(" · ")} alEditar={() => open(p)} />
+          ))}
+        </ul>
       )}
 
-      <hr />
-
-      {profiles.length === 0 && <p>No hay perfil creado.</p>}
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4,1fr)",
-          gap: "2rem",
-        }}
-      >
-        {profiles.map((profile) => (
-          <ProfileCard
-            key={profile.id}
-            profile={profile}
-            onClick={() => openEditModal(profile)}
-          />
-        ))}
-      </div>
-
-      <ProfileFormModal
-        isOpen={isModalOpen}
-        selectedProfile={selectedProfile}
-        onClose={closeModal}
-      />
-    </div>
+      <ProfileFormModal isOpen={isModalOpen} selectedProfile={selectedProfile} onClose={close} />
+    </>
   );
 };
 

@@ -1,4 +1,4 @@
-import type { Blog, Experience, Profile, Project } from "../../domain/entities";
+import type { Blog, Experience, Profile, Project, SkillGroup } from "../../domain/entities";
 
 type Row = Record<string, unknown>;
 
@@ -60,4 +60,12 @@ export const profileConfig: EntityConfig<Profile> = {
     const social = row.mediaSocial as Record<string, string | null> | null;
     return { ...row, mediaSocial: social && Object.fromEntries(Object.entries(social).filter(([, v]) => v != null)) } as unknown as Profile;
   },
+};
+
+/** Sin consulta por id ni argumentos en la lista: la API solo ofrece `skillGroups` y las tres mutaciones. */
+export const skillGroupConfig: EntityConfig<SkillGroup> = {
+  entity: "SkillGroup",
+  plural: "skillGroups",
+  inputFields: ["name", "order", "items"],
+  nullable: [],
 };

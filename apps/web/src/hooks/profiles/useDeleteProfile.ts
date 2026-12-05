@@ -11,7 +11,7 @@ export const useDeleteProfile = () => {
   return useMutation({
     mutationFn: (id: string) => deleteProfile.execute(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: ["profiles"] });
     },
   });
 };

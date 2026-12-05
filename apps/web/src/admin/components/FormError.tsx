@@ -1,4 +1,5 @@
 import { describeError } from "../errors";
+import "./admin.scss";
 
 /** Muestra el error de guardar o subir en un formulario del panel (nada si no hay error). */
 export const FormError = ({ error }: { error: unknown }) => {
@@ -6,10 +7,10 @@ export const FormError = ({ error }: { error: unknown }) => {
   const { message, details } = describeError(error);
 
   return (
-    <div role="alert" style={{ marginTop: "16px", padding: "10px 12px", border: "1px solid #c0392b", borderRadius: "6px", color: "#c0392b", background: "#fdecea" }}>
+    <div role="alert" className="admin-error">
       <strong>{message}</strong>
       {details.length > 0 && (
-        <ul style={{ margin: "6px 0 0", paddingLeft: "18px" }}>
+        <ul>
           {details.map((detail) => (
             <li key={detail}>{detail}</li>
           ))}

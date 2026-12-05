@@ -69,6 +69,58 @@ export interface Profile extends Timestamps {
   cv?: string | null;
 }
 
+export const ACCENTS = ["#2DD4F0", "#3DDC97", "#8B7CF6", "#F5B748"] as const;
+export type Accent = (typeof ACCENTS)[number];
+
+export const SITE_SECTION_KEYS = ["experience", "projects", "skills", "blog", "contact"] as const;
+export type SiteSectionKey = (typeof SITE_SECTION_KEYS)[number];
+
+export interface SiteStat {
+  value: string;
+  label: string;
+}
+
+export interface SiteSection {
+  visible: boolean;
+  navLabel: string;
+  kicker: string;
+  title: string;
+  /** Parte del título que se resalta con el acento (vacío = ninguna). */
+  titleHighlight: string;
+  subtitle: string;
+}
+
+/** Textos y ajustes del sitio público. Registro único: se lee y se edita, no se crea ni se borra. */
+export interface SiteContent {
+  id: number;
+  heroKicker: string;
+  heroAvailable: boolean;
+  heroAvailabilityLabel: string;
+  heroHeadline: string;
+  heroHeadlineHighlight: string;
+  heroIntro: string;
+  heroPrimaryCtaLabel: string;
+  heroSecondaryCtaLabel: string;
+  terminalCommand: string;
+  stats: SiteStat[];
+  sections: Record<SiteSectionKey, SiteSection>;
+  footerText: string;
+  seoTitle: string;
+  seoDescription: string;
+  ogImageKey?: string | null;
+  accent: Accent;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type UpdateSiteContentInput = Partial<Omit<SiteContent, "id" | "createdAt" | "updatedAt">>;
+
+export interface SkillGroup extends Timestamps {
+  name: string;
+  order: number;
+  items: string[];
+}
+
 export interface AuthUser {
   id: string;
   email: string;

@@ -1,208 +1,72 @@
-import './Home.scss';
-import { Link } from 'react-router-dom';
-import { lazy, Suspense, useEffect, useRef } from 'react';
-import { useOnView } from '../../hooks/useOnView';
-import { SkeletonCardProject } from '../../components/Cards/CardProject/SkeletonCardProject';
-import { useProjects } from '../../hooks/projects/useProjects';
-import { useExperiences } from '../../hooks/experiences/useExperiences';
-import { useBlogs } from '../../hooks/blogs/useBlogs';
-import { useProfiles } from '../../hooks/profiles/useProfiles';
-import { useStorageUrl } from '../../hooks/storage/useStorageUrl';
-import { ProfileStore } from '../../store/ProfileStore';
-const CardBlog = lazy(() =>
-  import("../../components/Cards/CardBlog/CardBlog").then(module => ({ 
-    default: module.CardBlog 
-  }))
-);
-const CardExp = lazy(() =>
-  import("../../components/Cards/CardExp/CardExp").then(module => ({ 
-    default: module.CardExp 
-  }))
-);
-const CardProject = lazy(() =>
-  import("../../components/Cards/CardProject/CardProject").then(module => ({ 
-    default: module.CardProject 
-  }))
-);
-const Skills = lazy(() => 
-  import("../../components/Skills/Skills").then( module =>({
-    default: module.Skills
-  }))
-)
-const SkeletonCardExp = lazy(() => 
-  import("../../components/Cards/CardExp/SkeletonCardExp").then( module =>({
-    default: module.SkeletonCardExp
-  }))
-)
-const SkeletonBlog = lazy(() => 
-  import("../../components/Cards/CardBlog/SkeletonBlog").then( module =>({
-    default: module.SkeletonBlog
-  }))
-)
+import { useEffect, useMemo } from 'react'
+import { useLocation } from 'react-router-dom'
+import type { UseQueryResult } from '@tanstack/react-query'
+import { BlogSection } from '../../components/home/BlogSection'
+import { ContactSection } from '../../components/home/ContactSection'
+import { ExperienceSection } from '../../components/home/ExperienceSection'
+import { Hero } from '../../components/home/Hero'
+import { ProjectsSection } from '../../components/home/ProjectsSection'
+import { SkillsSection } from '../../components/home/SkillsSection'
+import { Stats } from '../../components/home/Stats'
+import { Section, StatusBlock } from '../../components/ui'
+import { useBlogs } from '../../hooks/blogs/useBlogs'
+import { useExperiences } from '../../hooks/experiences/useExperiences'
+import { useProfiles } from '../../hooks/profiles/useProfiles'
+import { useSiteContent } from '../../hooks/site/useSiteContent'
+import { useSkillGroups } from '../../hooks/skillGroups/useSkillGroups'
+import { usePageHead } from '../../hooks/site/usePageHead'
+import { useStorageUrl } from '../../hooks/storage/useStorageUrl'
+import { hopsOf, terminalLines } from '../../lib/home'
 
+const statusOf = (q: UseQueryResult<unknown>) => (q.isLoading ? 'loading' : q.isError ? 'error' : 'ready') as 'loading' | 'error' | 'ready'
+
+/** Con un ancla en la URL (/#proyectos) baja a esa sección cuando ya está en pantalla: el contenido llega de la API. */
+function useScrollToHash(ready: boolean) {
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!ready || !hash) return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
+  }, [ready, hash])
+}
 
 export const Home = () => {
+  const site = useSiteContent()
+  usePageHead()
+  const { data: profiles } = useProfiles()
+  const me = profiles?.[0]
+  const photoUrl = useStorageUrl(me?.photo)
+  const cvUrl = useStorageUrl(me?.cv)
 
-  const sectionExperiences = useRef<HTMLDivElement | null>(null);
-  const sectionProjectsProfessional = useRef<HTMLDivElement | null>(null);
-  const sectionProjectsAcademic = useRef<HTMLDivElement | null>(null);
-  const sectionBlogs = useRef<HTMLDivElement | null>(null);
-  const { setProfile } = ProfileStore();
+  // Por inicio y no por fin: un trabajo actual no tiene fecha de fin y la base manda los nulos al final.
+  const experiences = useExperiences({ orderBy: { field: 'dateInit', direction: 'desc' } })
+  const groups = useSkillGroups()
+  const blogs = useBlogs({ filter: { published: true }, limit: 2, orderBy: { field: 'publishedAt', direction: 'desc' } })
 
-  const { data: perfil } = useProfiles();
+  const hops = useMemo(() => hopsOf(experiences.data ?? []), [experiences.data])
+  const terminal = useMemo(() => terminalLines(hops), [hops])
 
-  // Sin perfil cargado (base vacía) la página debe verse igual, con los textos por defecto.
-  const me = perfil?.[0];
-  const imageMe = useStorageUrl(me?.photo);
-  const cvUrl = useStorageUrl(me?.cv);
+  useScrollToHash(!!site.data)
 
-  useEffect(() => {
-    if(perfil != undefined) {
-      setProfile({
-        cv: cvUrl,
-        mediaSocial: me?.mediaSocial ?? undefined,
-      });
-    }
-  }, [perfil, me, cvUrl, setProfile])
-  
+  if (!site.data) {
+    return (
+      <Section etiqueta="cargando-sitio">
+        <h1 id="cargando-sitio" className="visually-hidden">Portafolio</h1>
+        <StatusBlock estado={site.isError ? 'error' : 'cargando'} alReintentar={() => site.refetch()} />
+      </Section>
+    )
+  }
 
-
-  const { data: experiences, isLoading: isLoadingExperiences, refetch: refectExperiences } = useExperiences({
-    // Por inicio y no por fin: un trabajo actual no tiene fecha de fin y la base manda los nulos al final.
-    orderBy: {
-      field: "dateInit",
-      direction: "desc"
-    }
-  });
-
-  const { data: projectsProfessional, isLoading: isLoadingProjectsProfessional, refetch: refectProjectsProfessional } = useProjects({
-    filter: { type: "PROFESSIONAL", published: true },
-    limit: 5,
-    orderBy: {
-      field: "priority",
-      direction: "asc"
-    }
-  });
-  
-  const { data: projectsAcademic, isLoading: isLoadingProjectsAcademic, refetch: refectProjectsAcademic } = useProjects({
-    filter: { type: "ACADEMIC", published: true },
-    limit: 5,
-    orderBy: {
-      field: "priority",
-      direction: "asc"
-    }
-  });
-
-  const { data: blogs, isLoading: isLoadingBlogs, refetch: refectBlogs } = useBlogs({
-    filter: { published: true },
-    limit: 3,
-    orderBy: {
-      field: "createdAt",
-      direction: "desc"
-    }
-  });
-
-  
-  useOnView(sectionExperiences, refectExperiences);
-  useOnView(sectionBlogs, refectBlogs);
-  useOnView(sectionProjectsProfessional, refectProjectsProfessional);
-  useOnView(sectionProjectsAcademic, refectProjectsAcademic);
-
-
-
+  const { sections } = site.data
   return (
-    <Suspense fallback={<div>Cargando...</div>}>
-      <div className='container-home'>
-        <div className="container-me section">
-          <div className='info-desc-one'>
-            <p>Yo soy, 
-              <br /> 
-              <span className='txt-green'>
-                { me?.fullName || "Alejandro Toro"}
-              </span>
-              <br /> 
-              <span className='txt-blue'>
-                { me?.role || "Desarrollador Web Full Stack e ingeniero de telecomunicaciones"}
-              </span>
-            </p>
-          </div>
-          {imageMe && <img className="img-me" src={imageMe} alt="imagen desarrollador" width={400} height={400} loading='lazy' />}
-          <div className='info-desc-two'>
-            <p>Apasionado por el mundo IT, con más de <span className='txt-blue'>4 años de experiencia</span> laboral entre <span className='txt-green'>ingeniero y desarrollador.</span></p>
-          </div>
-        </div>
-        <div className="section">
-          <h3>HABILIDADES <span className='txt-green'>FRONTEND</span> - <span className='txt-blue'>BACKEND</span> </h3>
-          <Skills skills={me?.skills ?? []}/>
-        </div>
-        <div className="section" ref={sectionExperiences}>
-          <h3 className='txt-green'>EXPERIENCIA LABORAL</h3>
-          <div className="container-experience">
-            {
-              (isLoadingExperiences) 
-                ? Array.from({ length: 4 }).map((_, i) => (
-                    <SkeletonCardExp key={`skeleton_card_experience_${i}`} />
-                  ))
-                : (experiences ?? []).map((experience) => (
-                    <CardExp key={`card_experience_${experience.id}`} experience={experience} />
-                  ))
-            }
-          </div>
-        </div>
-        <div className="section" ref={sectionProjectsProfessional}>
-          <h3 className='txt-blue'>PROYECTOS PROFESIONALES</h3>
-          <div className="container-projects">
-            {
-              (isLoadingProjectsProfessional)
-                ? Array.from({ length: 5 }).map( (_,i) => (
-                    <SkeletonCardProject key={`skeleton_card_project_professional_${i}`} index={i} />
-                  ))
-                : (projectsProfessional ?? []).map( (project, index) => {
-                return <CardProject key={`card_project_professional_${project.id}`} project={project} index={index} isHome={true}/>
-              })
-            }
-          </div>
-          <div className='btn-more'>
-            <Link to="/proyectos">Ver más</Link>
-          </div>
-        </div>
-
-        <div className="section" ref={sectionProjectsAcademic}>
-          <h3 className='txt-green'>PROYECTOS ACADÉMICOS</h3>
-          <div className="container-projects">
-            {
-              (isLoadingProjectsAcademic)
-                ? Array.from({ length: 4 }).map( (_,i) => (
-                    <SkeletonCardProject key={`skeleton_card_project_academic_${i}`} index={i} />
-                  ))
-                : (projectsAcademic ?? []).map( (project, index) => {
-                return <CardProject key={`card_project_academic_${project.id}`} project={project} index={index} isHome={true}/>
-              })
-            }
-          </div>
-          <div className='btn-more'>
-            <Link to="/proyectos">Ver más</Link>
-          </div>
-        </div>
-
-        <div className="section" ref={sectionBlogs}>
-          <h3>Blogs</h3>
-            <div className="container-blogs">
-              {
-                (isLoadingBlogs)
-                  ? Array.from({ length: 3}).map( (_,i) => (
-                      <SkeletonBlog key={`skeleton_card_blog_${i}`} index={i} />
-                    ))
-                  : (blogs ?? []).map( (blog, index) => {
-                      return <CardBlog key={`card_blog_${blog.id}`} blog={blog} index={index} isHome={true}/>
-                    })
-              }
-            </div>
-            <div className='btn-more'>
-              <Link to="/blogs">Ver más</Link>
-            </div>
-        </div>
-      </div>
-    </Suspense>
+    <>
+      <Hero site={site.data} profile={me} photoUrl={photoUrl} cvUrl={cvUrl} terminal={terminal} />
+      <Stats stats={site.data.stats} />
+      {sections.experience.visible && <ExperienceSection section={sections.experience} hops={hops} status={statusOf(experiences)} onRetry={() => experiences.refetch()} />}
+      {sections.projects.visible && <ProjectsSection section={sections.projects} />}
+      {sections.skills.visible && <SkillsSection section={sections.skills} groups={groups.data ?? []} status={statusOf(groups)} onRetry={() => groups.refetch()} />}
+      {sections.blog.visible && <BlogSection section={sections.blog} blogs={blogs.data ?? []} status={statusOf(blogs)} onRetry={() => blogs.refetch()} />}
+      {sections.contact.visible && <ContactSection section={sections.contact} profile={me} />}
+    </>
   )
 }

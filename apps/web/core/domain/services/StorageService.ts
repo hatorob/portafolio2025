@@ -1,4 +1,4 @@
-export type StorageFolder = "projects" | "profiles" | "blogs";
+export type StorageFolder = "projects" | "profiles" | "blogs" | "site";
 
 export interface StorageService {
   /** Sube un archivo y devuelve su clave (ruta relativa). */

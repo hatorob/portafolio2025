@@ -1,53 +1,21 @@
-@use '../../styles/base//variables' as v;
-@use '../../styles/base/mixins' as m;
+.acceso {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--espacio-6);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
 
-.login-container {
-    width: 300px;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba($color: v.$azul, $alpha: 0.1);
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 6px 20px v.$azul;
-    animation: glow 5s infinite alternate ease-in-out;
-}
-
-.login-container h2 {
-    color: v.$blanco;
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.login-container input {
-    width: 100%;
-    padding: 10px;
-    margin: 8px 0;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-}
-
-.login-container button {
-    width: 100%;
-    padding: 10px;
-    background: #2563eb;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-}
-
-.login-container button:hover {
-    background: #1d4ed8;
-}
-
-/* Animación */
-@keyframes skeleton-loading {
-  0% {
-    background-position: 200% 0;
+  &__formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-5);
+    width: min(400px, 100%);
+    padding: var(--espacio-8);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-3xl);
+    background: var(--color-superficie);
   }
-  100% {
-    background-position: -200% 0;
-  }
+  &__titulo { margin: 0; font: 600 var(--texto-24) / 1.2 var(--fuente-titulo); }
 }

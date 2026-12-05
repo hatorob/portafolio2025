@@ -1,0 +1,117 @@
+// Estilos comunes de las páginas y formularios del panel.
+.admin-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-8);
+
+  &__titulo { margin: 0; font: 700 var(--texto-30) / 1.15 var(--fuente-titulo); letter-spacing: -0.02em; }
+  &__texto { margin: var(--espacio-2) 0 0; color: var(--color-texto-apagado); font: 400 var(--texto-15) / 1.5 var(--fuente-texto); }
+}
+
+.admin-lista { margin: 0; padding: 0; border: 1px solid var(--color-borde); border-radius: var(--radio-xl); list-style: none; overflow: hidden; }
+
+.admin-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3) var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-5);
+  background: var(--color-superficie);
+  & + & { border-top: 1px solid var(--color-borde); }
+
+  &__texto { display: flex; flex: 1 1 260px; flex-direction: column; gap: 2px; min-width: 0; }
+  &__titulo { color: var(--color-texto); font: 600 var(--texto-16) / 1.3 var(--fuente-titulo); }
+  &__meta { color: var(--color-texto-apagado); font: 400 var(--texto-13) / 1.4 var(--fuente-mono); }
+  &__estados { display: flex; flex-wrap: wrap; gap: var(--espacio-2); }
+  &__editar {
+    min-height: 40px;
+    padding: 0 var(--espacio-4);
+    border: 1px solid var(--color-borde-control);
+    border-radius: var(--radio-md);
+    background: transparent;
+    color: var(--color-texto);
+    font: 500 var(--texto-14) / 1 var(--fuente-texto);
+    cursor: pointer;
+    &:hover { border-color: var(--color-acento); color: var(--color-acento); }
+  }
+}
+
+.admin-form {
+  &__campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--espacio-5); }
+  // Los campos largos ocupan todo el ancho.
+  &__campos > .admin-ancho { grid-column: 1 / -1; }
+  &__pie { display: flex; flex-wrap: wrap; gap: var(--espacio-3); margin-top: var(--espacio-8); }
+  &__eliminar { margin-left: auto; color: var(--color-error) !important; }
+}
+
+.admin-error {
+  margin-top: var(--espacio-5);
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radio-md);
+  color: var(--color-error);
+  font: 400 var(--texto-14) / 1.5 var(--fuente-texto);
+  ul { margin: var(--espacio-2) 0 0; padding-left: 18px; }
+}
+
+.admin-seccion {
+  margin-bottom: var(--espacio-8);
+  padding: var(--espacio-6);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-xl);
+  background: var(--color-superficie);
+
+  &__titulo { margin: 0 0 var(--espacio-5); font: 600 var(--texto-18) / 1.3 var(--fuente-titulo); }
+}
+
+.admin-conteos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--espacio-5); }
+.admin-conteo {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  &:hover > * { border-color: var(--color-acento); }
+  &__numero { display: block; font: 700 var(--texto-36, 36px) / 1 var(--fuente-titulo); }
+  &__titulo { display: block; margin-top: var(--espacio-2); font: 600 var(--texto-16) / 1.3 var(--fuente-titulo); }
+  &__detalle { display: block; margin-top: var(--espacio-1, 4px); color: var(--color-texto-apagado); font: 400 var(--texto-13) / 1.4 var(--fuente-mono); }
+}
+
+.admin-pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin-bottom: var(--espacio-6);
+  border-bottom: 1px solid var(--color-borde);
+
+  &__pestana {
+    min-height: 44px;
+    padding: 0 var(--espacio-4);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--color-texto-apagado);
+    font: 500 var(--texto-15) / 1 var(--fuente-texto);
+    cursor: pointer;
+    &:hover { color: var(--color-texto); }
+    &[aria-selected='true'] { border-bottom-color: var(--color-acento); color: var(--color-texto); }
+  }
+}
+
+.admin-form__aviso { align-self: center; color: var(--color-texto-apagado); font: 400 var(--texto-14) / 1 var(--fuente-texto); }
+
+.admin-acentos {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-4);
+
+  legend { width: 100%; }
+  &__opcion { display: inline-flex; align-items: center; gap: var(--espacio-2); min-height: 44px; color: var(--color-texto); cursor: pointer; }
+  &__color { width: 20px; height: 20px; border-radius: 50%; }
+}
+
+.admin-orden { display: flex; gap: var(--espacio-2); }

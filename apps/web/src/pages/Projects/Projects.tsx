@@ -1,76 +1,50 @@
-import { useState } from "react";
-import { useProjects } from "../../hooks/projects/useProjects";
-import { SkeletonCardProject } from "../../components/Cards/CardProject/SkeletonCardProject";
-import { CardProject } from "../../components/Cards/CardProject/CardProject";
-import './Project.scss';
+import { useMemo, useState } from 'react'
+import { ProjectCard } from '../../components/home/ProjectsSection'
+import { Field, Input, Section, SectionHeader, Select, StatusBlock } from '../../components/ui'
+import { useProjects } from '../../hooks/projects/useProjects'
+import { usePageHead } from '../../hooks/site/usePageHead'
+import { useSiteContent } from '../../hooks/site/useSiteContent'
+import '../listado.scss'
+
+// shortcut: se piden hasta 100 proyectos publicados (el máximo de la API) y se filtra en el navegador; paginar si un día hay más.
+const ALL = { filter: { published: true }, limit: 100, orderBy: { field: 'priority', direction: 'asc' } } as const
 
 export const Projects = () => {
+  const { data: site } = useSiteContent()
+  usePageHead({ title: site?.sections.projects.title ?? 'Proyectos' })
+  const { data, isLoading, isError, refetch } = useProjects(ALL)
+  const [search, setSearch] = useState('')
+  const [skill, setSkill] = useState('')
+  const [type, setType] = useState('')
 
-  const [search, setSearch] = useState("");
-  const [skill, setSkill ] = useState("");
-  const [type, setType ] = useState("");
-
-  const { data: projects, isLoading: isLoadingProjectsProfessional } = useProjects({
-    filter: {
-      published: true,
-      search: search.trim() || undefined,
-      skills: skill ? [skill] : undefined,
-      type: type ? (type as "PROFESSIONAL" | "ACADEMIC") : undefined,
-    },
-    orderBy: {
-      field: "createdAt",
-      direction: "desc",
-    },
-  });
-
+  const skills = useMemo(() => [...new Set((data ?? []).flatMap((p) => p.skills))].sort((a, b) => a.localeCompare(b)), [data])
+  const projects = (data ?? [])
+    .filter((p) => (!type || p.type === type) && (!skill || p.skills.includes(skill)) && (!search.trim() || p.title.toLowerCase().includes(search.trim().toLowerCase())))
+    .sort((a, b) => Number(b.featured) - Number(a.featured))
 
   return (
-    <div className="section">
-          <h1>Proyectos</h1>
-          <div className="container-filters ">
-            <select
-              style={{ backgroundColor: "#00c3ef", border: "none", borderRadius: "2rem", padding: "1rem 2rem", color: "#fff"}}
-              name="technology" id="technology" onChange={(e) => setSkill(e.target.value)}>
-              <option value="">Selecciona una tecnología</option>
-              <option value="react">React</option>
-              <option value="angular">Angular</option>
-            </select>
-            
-            {/* Buscador */}
-            <input
-              className="input-custom"
-              style={{
-                border: "1px solid #00c3ef",
-                borderRadius: "2rem",
-                padding: "1rem 2rem",
-                background: "transparent",
-                color: "#00c3ef"
-              }}
-              type="text"
-              placeholder="Buscar por título..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <select
-              style={{ backgroundColor: "#00c3ef", border: "none", borderRadius: "2rem", padding: "1rem 2rem", color: "#fff"}}
-              name="technology" id="technology" onChange={(e) => setType(e.target.value)}>
-              <option value="">Seleccione tipo de proyecto</option>
-              <option value="PROFESSIONAL">Profesional</option>
-              <option value="ACADEMIC">Académico</option>
-            </select>
-          </div>
-            {!isLoadingProjectsProfessional && projects?.length === 0 && <p>No hay proyectos que mostrar todavía.</p>}
-            <div className="projects-grid">
-              {
-                (isLoadingProjectsProfessional)
-                  ? Array.from({ length: 5 }).map( (_,i) => (
-                      <SkeletonCardProject key={`skeleton_card_project_professional_${i}`} index={i} />
-                    ))
-                  : (projects ?? []).map( (project, index) => {
-                  return <CardProject key={`card_project_${project.id}`} project={project} index={index} isHome={false}/>
-                })
-              }
-            </div>
-        </div>
+    <Section etiqueta="titulo-proyectos">
+      <SectionHeader id="titulo-proyectos" nivel={1} kicker={site?.sections.projects.kicker} titulo={site?.sections.projects.title ?? 'Proyectos'} subtitulo={site?.sections.projects.subtitle} />
+      <div className="listado__filtros">
+        <Field etiqueta="Buscar por título"><Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} /></Field>
+        <Field etiqueta="Tipo">
+          <Select value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="">Todos</option>
+            <option value="PROFESSIONAL">Profesionales</option>
+            <option value="ACADEMIC">Académicos</option>
+          </Select>
+        </Field>
+        <Field etiqueta="Tecnología">
+          <Select value={skill} onChange={(e) => setSkill(e.target.value)}>
+            <option value="">Todas</option>
+            {skills.map((s) => <option key={s} value={s}>{s}</option>)}
+          </Select>
+        </Field>
+      </div>
+      {isLoading ? <StatusBlock estado="cargando" />
+        : isError ? <StatusBlock estado="error" alReintentar={() => refetch()} />
+        : projects.length === 0 ? <StatusBlock estado="vacio" mensaje="No hay proyectos que coincidan." />
+        : <div className="listado__proyectos">{projects.map((p) => <ProjectCard key={p.id} project={p} />)}</div>}
+    </Section>
   )
 }

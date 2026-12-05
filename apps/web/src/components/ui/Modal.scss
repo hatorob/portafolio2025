@@ -6,6 +6,8 @@
   background: var(--color-superficie);
   color: var(--color-texto);
 
+  &--grande { width: min(860px, calc(100vw - 2 * var(--espacio-4))); max-height: calc(100vh - 2 * var(--espacio-6)); overflow-y: auto; }
+
   &::backdrop { background: rgb(7 11 18 / 80%); }
 
   &__titulo {
