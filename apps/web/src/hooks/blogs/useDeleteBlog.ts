@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BlogAmplifyRepository } from "../../../core/infraestructure/repositories/BlogAmplifyRepository";
+import { container } from "../../../core/infraestructure/container";
 import { DeleteBlog } from '../../../core/application/useCases/Blog/DeleteBlog';
 
-const repository = new BlogAmplifyRepository();
+const repository = container.blogs;
 const deleteBlog = new DeleteBlog(repository);
 
 export const useDeleteBlog = () => {

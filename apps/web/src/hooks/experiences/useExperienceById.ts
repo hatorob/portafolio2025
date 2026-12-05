@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { ExperienceAmplifyRepository } from "../../../core/infraestructure/repositories/ExperienceAmplifyRepository";
+import { container } from "../../../core/infraestructure/container";
 import { GetExperienceById } from '../../../core/application/useCases/Experience/GetExperienceById';
 
-const repository = new ExperienceAmplifyRepository();
+const repository = container.experiences;
 const getExperienceById = new GetExperienceById(repository);
 
 export const useExperienceById = (id: string) => {

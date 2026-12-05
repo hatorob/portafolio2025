@@ -28,3 +28,7 @@ dist-ssr
 .amplify
 amplify_outputs*
 amplifyconfiguration*
+# env
+.env
+.env.*
+!.env.example

@@ -1,15 +1,16 @@
+import type { CreateInput, Blog } from "../../../core/domain/entities";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BlogAmplifyRepository } from '../../../core/infraestructure/repositories/BlogAmplifyRepository';
+import { container } from "../../../core/infraestructure/container";
 import { CreateBlog } from '../../../core/application/useCases/Blog/CreateBlog';
 
-const repository = new BlogAmplifyRepository();
+const repository = container.blogs;
 const createBlog = new CreateBlog(repository);
 
 export const useCreateBlog = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: any) => createBlog.execute(payload),
+    mutationFn: (payload: CreateInput<Blog>) => createBlog.execute(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["blogs"] });
     },

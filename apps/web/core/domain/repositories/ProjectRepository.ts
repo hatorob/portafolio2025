@@ -1,9 +1,10 @@
-import type { GetAllOptions } from './../types/GetAllOptions';
+import type { Project, CreateInput, UpdateInput } from "../entities";
+import type { ProjectListOptions } from "../filters";
 
 export interface ProjectRepository {
-  getAll(options?: GetAllOptions): Promise<any[]>;
-  getById(id: string): Promise<any | null>;
-  create(project: any): Promise<any>;
-  update(id: string, project: any): Promise<any>;
-  delete(id: string): Promise<any>;
+  getAll(options?: ProjectListOptions): Promise<Project[]>;
+  getById(id: string): Promise<Project | null>;
+  create(data: CreateInput<Project>): Promise<Project>;
+  update(id: string, data: UpdateInput<Project>): Promise<Project>;
+  delete(id: string): Promise<void>;
 }

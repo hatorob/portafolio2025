@@ -1,7 +1,7 @@
 import { useAuthSession } from "../../hooks/auth/useAuthSession";
 import "./NavbarAdmin.scss";
 import { Link, useNavigate } from 'react-router-dom';
-import { signOut } from "aws-amplify/auth";
+import { container } from "../../../core/infraestructure/container";
 
 export const NavbarAdmin = () => {
 
@@ -11,7 +11,7 @@ export const NavbarAdmin = () => {
 
     const handleLogout = async () => {
         try {
-        await signOut();
+        await container.auth.logout();
         navigate("/login");
         } catch (error) {
         console.error("Logout error:", error);
@@ -22,7 +22,7 @@ export const NavbarAdmin = () => {
         <div className="container-nav-admin">
             <div className="container-header-admin">
                 <h3 className="title-admin" onClick={() => navigate("/admin")}>Admin Portafolio</h3>
-                <p>User: {user.signInDetails.loginId}</p>
+                <p>User: {user.email}</p>
                 <hr />
                 <div className="container-admin-links">
                     <Link to={"/admin/perfil"}>Perfil</Link>

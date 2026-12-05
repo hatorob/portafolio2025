@@ -9,25 +9,12 @@ export const Blogs = () => {
   const [search, setSearch] = useState("");
   const [skill, setSkill ] = useState("");
 
-  const orFilters = [];
-  if (search.trim() !== "") {
-    orFilters.push({
-      title: { contains: search.trim() },
-    });
-  }
-
-  if (skill !== "") {
-    orFilters.push({
-      skills: { contains: skill },
-    });
-  }
-
   const { data: blogs, isLoading: isLoadingBlogs } = useBlogs({
-    ...(orFilters.length > 0 && {
-      filter: {
-        or: orFilters,
-      },
-    }),
+    filter: {
+      published: true,
+      search: search.trim() || undefined,
+      skills: skill ? [skill] : undefined,
+    },
     orderBy: {
       field: "createdAt",
       direction: "desc",

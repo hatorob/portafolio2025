@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ProfileAmplifyRepository } from "../../../core/infraestructure/repositories/ProfileAmplifyRepository";
+import { container } from "../../../core/infraestructure/container";
 import { DeleteProfile } from '../../../core/application/useCases/Profile/DeleteProfile';
 
-const repository = new ProfileAmplifyRepository();
+const repository = container.profiles;
 const deleteProfile = new DeleteProfile(repository);
 
 export const useDeleteProfile = () => {

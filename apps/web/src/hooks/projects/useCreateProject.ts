@@ -1,15 +1,16 @@
+import type { CreateInput, Project } from "../../../core/domain/entities";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CreateProject } from "../../../core/application/useCases/Project/CreateProject";
-import { ProjectAmplifyRepository } from "../../../core/infraestructure/repositories/ProjectAmplifyRepository";
+import { container } from "../../../core/infraestructure/container";
 
-const repository = new ProjectAmplifyRepository();
+const repository = container.projects;
 const createProject = new CreateProject(repository);
 
 export const useCreateProject = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: any) => createProject.execute(payload),
+    mutationFn: (payload: CreateInput<Project>) => createProject.execute(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
     },

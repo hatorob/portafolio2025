@@ -1,9 +1,10 @@
+import type { Blog } from "../../../../core/domain/entities";
 import { useState } from "react";
 import { useBlogs } from "../../../hooks/blogs/useBlogs";
 import { useStorageUrl } from "../../../hooks/storage/useStorageUrl";
 import { BlogFormsModal } from "./BlogsFormModal";
 
-const BlogCard = ({ blog, onClick }: { blog: any; onClick: () => void }) => {
+const BlogCard = ({ blog, onClick }: { blog: Blog; onClick: () => void }) => {
   const imageUrl = useStorageUrl(blog.coverImageKey);
 
   return (
@@ -38,11 +39,11 @@ const BlogCard = ({ blog, onClick }: { blog: any; onClick: () => void }) => {
 
 export const BlogsAdmin = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedBlog, setSelectedBlog] = useState<any | null>(null);
+  const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
 
   const { data: blogs = [], isLoading, error } = useBlogs();
 
-  const sortedBlogs = [...blogs].sort((a: any, b: any) => {
+  const sortedBlogs = [...blogs].sort((a, b) => {
     const dateA = new Date(a.publishedAt || a.createdAt).getTime();
     const dateB = new Date(b.publishedAt || b.createdAt).getTime();
 
@@ -54,7 +55,7 @@ export const BlogsAdmin = () => {
     setIsModalOpen(true);
   };
 
-  const openEditModal = (blog: any) => {
+  const openEditModal = (blog: Blog) => {
     setSelectedBlog(blog);
     setIsModalOpen(true);
   };
@@ -84,7 +85,7 @@ export const BlogsAdmin = () => {
           gap: "2rem"
         }}
       >
-        {sortedBlogs.map((blog: any) => (
+        {sortedBlogs.map((blog) => (
           <BlogCard
             key={blog.id}
             blog={blog}

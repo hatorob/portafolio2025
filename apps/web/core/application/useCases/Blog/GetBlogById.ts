@@ -1,4 +1,4 @@
-import { BlogRepository } from "../../../domain/repositories/BlogRepository";
+import type { BlogRepository } from "../../../domain/repositories/BlogRepository";
 
 export class GetBlogById {
   constructor(private blogRepository: BlogRepository) {}

@@ -1,10 +1,10 @@
-import type { ExperienceRepository } from '../../../domain/repositories/ExperienceRepository';
-import type { GetAllOptions } from '../../../domain/types/GetAllOptions';
+import type { ExperienceRepository } from "../../../domain/repositories/ExperienceRepository";
+import type { ExperienceListOptions } from "../../../domain/filters";
 
 export class GetExperiences {
-  constructor(private experiencesRepository: ExperienceRepository) {}
+  constructor(private experienceRepository: ExperienceRepository) {}
 
-  async execute(options?: GetAllOptions) {
-    return await this.experiencesRepository.getAll(options);
+  async execute(options?: ExperienceListOptions) {
+    return await this.experienceRepository.getAll(options);
   }
 }

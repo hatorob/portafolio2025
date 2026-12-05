@@ -1,4 +1,4 @@
-import { ProfileRepository } from '../../../domain/repositories/ProfileRepository';
+import type { ProfileRepository } from "../../../domain/repositories/ProfileRepository";
 
 export class GetProfileById {
   constructor(private profileRepository: ProfileRepository) {}

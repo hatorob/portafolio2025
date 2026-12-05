@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ExperienceAmplifyRepository } from "../../../core/infraestructure/repositories/ExperienceAmplifyRepository";
+import { container } from "../../../core/infraestructure/container";
 import { DeleteExperience } from '../../../core/application/useCases/Experience/DeleteExperience';
 
-const repository = new ExperienceAmplifyRepository();
+const repository = container.experiences;
 const deleteExperience = new DeleteExperience(repository);
 
 export const useDeleteExperience = () => {

@@ -1,5 +1,6 @@
 import "./CardProject.scss";
-import { Skills, type SkillKey } from "../../Skills/Skills";
+import { Skills } from "../../Skills/Skills";
+import type { Project as ProjectEntity } from "../../../../core/domain/entities";
 import { useStorageUrl } from "../../../hooks/storage/useStorageUrl";
 
 type Props = {
@@ -8,14 +9,7 @@ type Props = {
     isHome: boolean;
 }
 
-export interface Project {
-    id: number;
-    title: string;
-    imageKey: string;
-    demoUrl: string;
-    shortDescription: string;
-    skills: SkillKey[];
-}
+export type Project = Pick<ProjectEntity, "id" | "title" | "imageKey" | "demoUrl" | "shortDescription" | "skills">;
 
 export const CardProject = ({project, index, isHome}: Props) => {
 
@@ -26,7 +20,7 @@ export const CardProject = ({project, index, isHome}: Props) => {
     return (
         <div className={(isHome) ? `card-project ${index % 2 === 0 ? "left" : "right"}` : "card-project-grid"}>
             <div className="card-project-container-img">
-                <a href={`${demoUrl}`} target="_blank">
+                <a href={demoUrl ?? undefined} target="_blank">
                     <img className="card-project-img" src={`${imageUrl}`} alt="imagen portada proyecto" loading='lazy' />
                 </a>
             </div>

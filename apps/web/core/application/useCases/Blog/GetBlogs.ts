@@ -1,10 +1,10 @@
-import type { BlogRepository } from '../../../domain/repositories/BlogRepository';
-import type { GetAllOptions } from '../../../domain/types/GetAllOptions';
+import type { BlogRepository } from "../../../domain/repositories/BlogRepository";
+import type { BlogListOptions } from "../../../domain/filters";
 
 export class GetBlogs {
-  constructor(private blogsRepository: BlogRepository) {}
+  constructor(private blogRepository: BlogRepository) {}
 
-  async execute(options?: GetAllOptions) {
-    return await this.blogsRepository.getAll(options);
+  async execute(options?: BlogListOptions) {
+    return await this.blogRepository.getAll(options);
   }
 }

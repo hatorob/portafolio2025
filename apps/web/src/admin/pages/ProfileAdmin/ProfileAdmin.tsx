@@ -1,9 +1,10 @@
+import type { Profile } from "../../../../core/domain/entities";
 import { useState } from "react";
 import { useProfiles } from "../../../hooks/profiles/useProfiles";
 import { ProfileFormModal } from "./ProfileFormModal";
 import { useStorageUrl } from "../../../hooks/storage/useStorageUrl";
 
-const ProfileCard = ({ profile, onClick }: { profile: any; onClick: () => void }) => {
+const ProfileCard = ({ profile, onClick }: { profile: Profile; onClick: () => void }) => {
   const avatarUrl = useStorageUrl(profile.avatarKey);
 
   return (
@@ -39,7 +40,7 @@ const ProfileCard = ({ profile, onClick }: { profile: any; onClick: () => void }
 
 const ProfileAdmin = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedProfile, setSelectedProfile] = useState<any | null>(null);
+  const [selectedProfile, setSelectedProfile] = useState<Profile | null>(null);
 
   const { data: profiles = [], isLoading, error } = useProfiles();
 
@@ -48,7 +49,7 @@ const ProfileAdmin = () => {
     setIsModalOpen(true);
   };
 
-  const openEditModal = (profile: any) => {
+  const openEditModal = (profile: Profile) => {
     setSelectedProfile(profile);
     setIsModalOpen(true);
   };
@@ -80,7 +81,7 @@ const ProfileAdmin = () => {
           gap: "2rem",
         }}
       >
-        {profiles.map((profile: any) => (
+        {profiles.map((profile) => (
           <ProfileCard
             key={profile.id}
             profile={profile}

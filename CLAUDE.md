@@ -14,9 +14,11 @@ Todo se escribe en español: código de negocio, mensajes, comentarios, commits 
 
 ## Comandos
 
-`pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm --filter web build` · `pnpm --filter web dev`
+`pnpm install` · `pnpm lint` · `pnpm typecheck` · `pnpm build` · `pnpm dev` (frontend con datos mock) · `pnpm --filter web <script>`
 
-(Se completan al terminar cada fase: shared, Prisma y e2e llegan con el backend.)
+Frontend: `VITE_DATA_SOURCE` (`mock` por defecto, `graphql` desde la Fase 2) en `apps/web/.env`; ver `.env.example`.
+`pnpm` bloquea los scripts de instalación: las excepciones están en `allowBuilds` de `pnpm-workspace.yaml`.
+Shared, Prisma y e2e llegan con el backend (Fase 2).
 
 ## Forma de trabajo
 

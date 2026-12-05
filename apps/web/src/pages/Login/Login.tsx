@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCurrentUser, signIn } from "aws-amplify/auth";
+import { container } from "../../../core/infraestructure/container";
 import "./Login.scss";
 import { useNavigate } from "react-router-dom";
 
@@ -11,8 +11,7 @@ export const Login = () => {
   useEffect(() => {
     const checkUser = async () => {
       try {
-        await getCurrentUser();
-        navigate("/admin");
+        if (await container.auth.getCurrentUser()) navigate("/admin");
       } catch {
         // no hay sesión, todo normal
       }
@@ -25,21 +24,13 @@ export const Login = () => {
     e.preventDefault();
 
     try {
-      await signIn({
-        username: email,
-        password,
-      });
+      await container.auth.login(email, password);
 
       navigate("/admin");
-    } catch (error: any) {
+    } catch (error) {
       console.error("Login error:", error);
 
-      if (error.name === "UserAlreadyAuthenticatedException") {
-        navigate("/admin");
-        return;
-      }
-
-      alert(error.message || "Error al iniciar sesión");
+      alert(error instanceof Error ? error.message : "Error al iniciar sesión");
     }
   };
 

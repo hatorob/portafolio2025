@@ -1,9 +1,10 @@
-import type { GetAllOptions } from "../types/GetAllOptions";
+import type { Blog, CreateInput, UpdateInput } from "../entities";
+import type { BlogListOptions } from "../filters";
 
 export interface BlogRepository {
-  getAll(options?: GetAllOptions): Promise<any[]>;
-  getById(id: string): Promise<any | null>;
-  create(project: any): Promise<any>;
-  update(id: string, project: any): Promise<any>;
-  delete(id: string): Promise<any>;
+  getAll(options?: BlogListOptions): Promise<Blog[]>;
+  getById(id: string): Promise<Blog | null>;
+  create(data: CreateInput<Blog>): Promise<Blog>;
+  update(id: string, data: UpdateInput<Blog>): Promise<Blog>;
+  delete(id: string): Promise<void>;
 }

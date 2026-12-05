@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { ExperienceAmplifyRepository } from "../../../core/infraestructure/repositories/ExperienceAmplifyRepository";
+import { container } from "../../../core/infraestructure/container";
 import { GetExperiences } from '../../../core/application/useCases/Experience/GetExperiences';
-import type { OptionsFilter } from "../../types/optionsFIlter";
+import type { ExperienceListOptions } from "../../../core/domain/filters";
 
-const repository = new ExperienceAmplifyRepository();
+const repository = container.experiences;
 const getExperiences = new GetExperiences(repository);
 
-export const useExperiences = (options?: OptionsFilter) => {
+export const useExperiences = (options?: ExperienceListOptions) => {
   return useQuery({
     queryKey: ["experiences", options],
     queryFn: () => getExperiences.execute(options),

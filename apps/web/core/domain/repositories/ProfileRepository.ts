@@ -1,7 +1,9 @@
+import type { CreateInput, Profile, UpdateInput } from "../entities";
+
 export interface ProfileRepository {
-  getAll(): Promise<any[]>;
-  getById(id: string): Promise<any | null>;
-  create(project: any): Promise<any>;
-  update(id: string, project: any): Promise<any>;
-  delete(id: string): Promise<any>;
+  getAll(): Promise<Profile[]>;
+  getById(id: string): Promise<Profile | null>;
+  create(data: CreateInput<Profile>): Promise<Profile>;
+  update(id: string, data: UpdateInput<Profile>): Promise<Profile>;
+  delete(id: string): Promise<void>;
 }

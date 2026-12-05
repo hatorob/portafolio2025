@@ -1,37 +1,18 @@
 import { useEffect, useState } from "react";
-import { getCurrentUser, fetchUserAttributes } from "aws-amplify/auth";
+import { container } from "../../../core/infraestructure/container";
+import type { AuthUser } from "../../../core/domain/entities";
 
 export const useAuthSession = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [user, setUser] = useState<any>(null);
-  const [attributes, setAttributes] = useState<any>(null);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const currentUser = await getCurrentUser();
-        const attrs = await fetchUserAttributes();
-
-        setUser(currentUser);
-        setAttributes(attrs);
-        setIsAuthenticated(true);
-      } catch {
-        setUser(null);
-        setAttributes(null);
-        setIsAuthenticated(false);
-      } finally {
-        setIsCheckingAuth(false);
-      }
-    };
-
-    checkAuth();
+    container.auth
+      .getCurrentUser()
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setIsCheckingAuth(false));
   }, []);
 
-  return {
-    isAuthenticated,
-    isCheckingAuth,
-    user,
-    attributes,
-  };
+  return { isAuthenticated: !!user, isCheckingAuth, user };
 };

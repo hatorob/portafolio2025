@@ -1,9 +1,9 @@
-import { ProfileRepository } from '../../../domain/repositories/ProfileRepository';
+import type { ProfileRepository } from "../../../domain/repositories/ProfileRepository";
 
 export class GetProfiles {
-  constructor(private profilesRepository: ProfileRepository) {}
+  constructor(private profileRepository: ProfileRepository) {}
 
   async execute() {
-    return await this.profilesRepository.getAll();
+    return await this.profileRepository.getAll();
   }
 }

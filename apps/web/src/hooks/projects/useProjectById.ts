@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { GetProjectById } from "../../../core/application/useCases/Project/GetProjectById";
-import { ProjectAmplifyRepository } from "../../../core/infraestructure/repositories/ProjectAmplifyRepository";
+import { container } from "../../../core/infraestructure/container";
 
-const repository = new ProjectAmplifyRepository();
+const repository = container.projects;
 const getProjectById = new GetProjectById(repository);
 
 export const useProjectById = (id: string) => {

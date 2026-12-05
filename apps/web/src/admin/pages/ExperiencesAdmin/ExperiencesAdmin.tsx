@@ -1,3 +1,4 @@
+import type { Experience } from "../../../../core/domain/entities";
 import { useState } from "react";
 import { useExperiences } from "../../../hooks/experiences/useExperiences";
 import { formatDateRange } from "../../../utils/formateDateRange";
@@ -5,11 +6,11 @@ import { ExperienceFormModal } from "./ExperiencesFormModal";
 
 export const ExperiencesAdmin = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedExperience, setSelectedExperience] = useState<any | null>(null);
+  const [selectedExperience, setSelectedExperience] = useState<Experience | null>(null);
 
   const { data: experiences = [], isLoading, error } = useExperiences();
 
-  const sortedExperiences = [...experiences].sort((a: any, b: any) => {
+  const sortedExperiences = [...experiences].sort((a, b) => {
     if (a.current) return -1;
     if (b.current) return 1;
 
@@ -24,7 +25,7 @@ export const ExperiencesAdmin = () => {
     setIsModalOpen(true);
   };
 
-  const openEditModal = (experience: any) => {
+  const openEditModal = (experience: Experience) => {
     setSelectedExperience(experience);
     setIsModalOpen(true);
   };
@@ -54,7 +55,7 @@ export const ExperiencesAdmin = () => {
           gap: "2rem"
         }}
       >
-        {sortedExperiences.map((experience: any) => (
+        {sortedExperiences.map((experience) => (
           <div
             key={experience.id}
             onClick={() => openEditModal(experience)}

@@ -1,9 +1,10 @@
+import type { Project } from "../../../../core/domain/entities";
 import { useState } from "react";
 import { ProjectFormModal } from "./ProjectFormModal";
 import { useStorageUrl } from "../../../hooks/storage/useStorageUrl";
 import { useProjects } from "../../../hooks/projects/useProjects";
 
-const ProjectCard = ({ project, onClick }: { project: any; onClick: () => void }) => {
+const ProjectCard = ({ project, onClick }: { project: Project; onClick: () => void }) => {
   const imageUrl = useStorageUrl(project.imageKey);
 
   return (
@@ -41,11 +42,11 @@ const ProjectCard = ({ project, onClick }: { project: any; onClick: () => void }
 
 export const ProjectAdmin = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<any | null>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const { data: projects = [], isLoading, error } = useProjects();
 
-  const sortedProjects = [...projects].sort((a: any, b: any) => {
+  const sortedProjects = [...projects].sort((a, b) => {
     return (b.priority ?? 0) - (a.priority ?? 0);
   });
 
@@ -54,7 +55,7 @@ export const ProjectAdmin = () => {
     setIsModalOpen(true);
   };
 
-  const openEditModal = (project: any) => {
+  const openEditModal = (project: Project) => {
     setSelectedProject(project);
     setIsModalOpen(true);
   };
@@ -84,7 +85,7 @@ export const ProjectAdmin = () => {
           gap: "2rem"
         }}
       >
-        {sortedProjects.map((project: any) => (
+        {sortedProjects.map((project) => (
           <ProjectCard
             key={project.id}
             project={project}

@@ -1,3 +1,4 @@
+import type { Blog, CreateInput } from "../../../../core/domain/entities";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useCreateBlog } from "../../../hooks/blogs/useCreateBlog";
@@ -19,7 +20,7 @@ type BlogForm = {
 
 type Props = {
   isOpen: boolean;
-  selectedBlog: any | null;
+  selectedBlog: Blog | null;
   onClose: () => void;
 };
 
@@ -65,7 +66,7 @@ export const BlogFormsModal = ({ isOpen, selectedBlog, onClose }: Props) => {
       coverImageKey = await storageService.uploadBlogImage(file);
     }
 
-    const payload: any = {
+    const payload: CreateInput<Blog> = {
       title: data.title,
       slug: data.slug,
       shortDescription: data.shortDescription,

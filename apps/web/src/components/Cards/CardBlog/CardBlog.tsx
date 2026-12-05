@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import './CardBlog.scss';
 import { useStorageUrl } from '../../../hooks/storage/useStorageUrl';
+import type { Blog as BlogEntity } from '../../../../core/domain/entities';
 
 type Props = {
     blog: Blog;
@@ -8,13 +9,7 @@ type Props = {
     isHome: boolean;
 }
 
-interface Blog {
-    id: number;
-    title: string;
-    slug: string;
-    shortDescription: string;
-    coverImageKey: string;
-}
+type Blog = Pick<BlogEntity, "id" | "title" | "slug" | "shortDescription" | "coverImageKey">;
 
 export const CardBlog = ( { blog, index, isHome }: Props ) => {
     

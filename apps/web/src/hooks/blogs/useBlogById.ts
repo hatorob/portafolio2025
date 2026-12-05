@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { BlogAmplifyRepository } from "../../../core/infraestructure/repositories/BlogAmplifyRepository";
+import { container } from "../../../core/infraestructure/container";
 import { GetBlogById } from '../../../core/application/useCases/Blog/GetBlogById';
 
-const repository = new BlogAmplifyRepository();
+const repository = container.blogs;
 const getBlogById = new GetBlogById(repository);
 
 export const useBlogById = (id: string) => {

@@ -11,9 +11,7 @@ export const Blog = () => {
   const lastSegment = location.pathname.split("/").filter(Boolean).pop();
 
   const { data, isLoading, error } = useBlogs({
-    filter: {
-      slug: { eq: lastSegment }
-    },
+    filter: { slug: lastSegment, published: true },
   });
 
   const urlImage = useStorageUrl((data) && data[0]?.coverImageKey || "");
@@ -32,7 +30,7 @@ export const Blog = () => {
 
   const blog = data[0];
     
-  const formattedDate = new Date(blog?.publishedAt).toLocaleDateString("es-CO", {
+  const formattedDate = new Date(blog?.publishedAt ?? blog.createdAt).toLocaleDateString("es-CO", {
     year: "numeric",
     month: "long",
     day: "numeric",

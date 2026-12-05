@@ -1,4 +1,4 @@
-import { ExperienceRepository } from '../../../domain/repositories/ExperienceRepository';
+import type { ExperienceRepository } from "../../../domain/repositories/ExperienceRepository";
 
 export class DeleteExperience {
   constructor(private experienceRepository: ExperienceRepository) {}

@@ -1,6 +1,5 @@
 import './Home.scss';
 import { Link } from 'react-router-dom';
-import { type SkillKey } from '../../components/Skills/Skills';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { useOnView } from '../../hooks/useOnView';
 import { SkeletonCardProject } from '../../components/Cards/CardProject/SkeletonCardProject';
@@ -50,23 +49,7 @@ export const Home = () => {
   const sectionBlogs = useRef<HTMLDivElement | null>(null);
   const { setProfile } = ProfileStore();
 
-  const skills: SkillKey[] = [
-      "html",
-      "css",
-      "javascript",
-      "typescript",
-      "angular",
-      "react",
-      "nodejs",
-      "php",
-      /* "db", */
-      "mysql",
-      /* "mongodb", */
-      "postgresql",
-      "git",
-  ]
-
-  const { data: perfil, isLoading: isLoadingPerfil, refetch: refectPerfil, error: errorPerfil } = useProfiles();
+  const { data: perfil } = useProfiles();
 
   const imageMe = useStorageUrl(perfil && perfil[0].photo || "");
   const cvUrl = useStorageUrl(perfil && perfil[0].cv || "");
@@ -75,27 +58,22 @@ export const Home = () => {
     if(perfil != undefined) {
       setProfile({
         cv: cvUrl,
-        mediaSocial:
-          typeof perfil[0]?.mediaSocial === "string"
-            ? JSON.parse(perfil[0]?.mediaSocial)
-            : perfil[0]?.mediaSocial,
+        mediaSocial: perfil[0]?.mediaSocial ?? undefined,
       });
     }
   }, [perfil,cvUrl,setProfile])
   
 
 
-  const { data: experiences, isLoading: isLoadingExperiences, refetch: refectExperiences, error: errorExperiences } = useExperiences({
+  const { data: experiences, isLoading: isLoadingExperiences, refetch: refectExperiences } = useExperiences({
     orderBy: {
       field: "dateEnd",
       direction: "desc"
     }
   });
 
-  const { data: projectsProfessional, isLoading: isLoadingProjectsProfessional, refetch: refectProjectsProfessional, error: errorProjectsProfessional } = useProjects({
-    filter: {
-      type: { eq: "PROFESSIONAL" }
-    },
+  const { data: projectsProfessional, isLoading: isLoadingProjectsProfessional, refetch: refectProjectsProfessional } = useProjects({
+    filter: { type: "PROFESSIONAL", published: true },
     limit: 5,
     orderBy: {
       field: "priority",
@@ -103,10 +81,8 @@ export const Home = () => {
     }
   });
   
-  const { data: projectsAcademic, isLoading: isLoadingProjectsAcademic, refetch: refectProjectsAcademic, error: errorProjectsAcademic } = useProjects({
-    filter: {
-      type: { eq: "ACADEMIC" }
-    },
+  const { data: projectsAcademic, isLoading: isLoadingProjectsAcademic, refetch: refectProjectsAcademic } = useProjects({
+    filter: { type: "ACADEMIC", published: true },
     limit: 5,
     orderBy: {
       field: "priority",
@@ -114,7 +90,8 @@ export const Home = () => {
     }
   });
 
-  const { data: blogs, isLoading: isLoadingBlogs, refetch: refectBlogs, error: errorBlogs } = useBlogs({
+  const { data: blogs, isLoading: isLoadingBlogs, refetch: refectBlogs } = useBlogs({
+    filter: { published: true },
     limit: 3,
     orderBy: {
       field: "createdAt",

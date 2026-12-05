@@ -1,3 +1,4 @@
+import type { Experience, CreateInput } from "../../../../core/domain/entities";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useCreateExperience } from "../../../hooks/experiences/useCreateExperience";
@@ -18,7 +19,7 @@ type ExperienceForm = {
 
 type Props = {
   isOpen: boolean;
-  selectedExperience: any | null;
+  selectedExperience: Experience | null;
   onClose: () => void;
 };
 
@@ -62,7 +63,7 @@ export const ExperienceFormModal = ({
   };
 
   const onSubmit = (data: ExperienceForm) => {
-    const payload: any = {
+    const payload: CreateInput<Experience> = {
       company: data.company,
       companyDescription: data.companyDescription || "",
       role: data.role,

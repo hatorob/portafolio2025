@@ -10,30 +10,13 @@ export const Projects = () => {
   const [skill, setSkill ] = useState("");
   const [type, setType ] = useState("");
 
-  const orFilters = [];
-  if (search.trim() !== "") {
-    orFilters.push({
-      title: { contains: search.trim() },
-    });
-  }
-
-  if (skill !== "") {
-    orFilters.push({
-      skills: { contains: skill },
-    });
-  }
-  if (type !== "") {
-    orFilters.push({
-      type: { eq: type },
-    });
-  }
-
   const { data: projects, isLoading: isLoadingProjectsProfessional } = useProjects({
-    ...(orFilters.length > 0 && {
-      filter: {
-        or: orFilters,
-      },
-    }),
+    filter: {
+      published: true,
+      search: search.trim() || undefined,
+      skills: skill ? [skill] : undefined,
+      type: type ? (type as "PROFESSIONAL" | "ACADEMIC") : undefined,
+    },
     orderBy: {
       field: "createdAt",
       direction: "desc",

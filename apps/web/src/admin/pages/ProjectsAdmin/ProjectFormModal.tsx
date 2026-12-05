@@ -1,3 +1,4 @@
+import type { Project, CreateInput } from "../../../../core/domain/entities";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useCreateProject } from "../../../hooks/projects/useCreateProject";
@@ -24,7 +25,7 @@ type ProjectForm = {
 
 type Props = {
   isOpen: boolean;
-  selectedProject: any | null;
+  selectedProject: Project | null;
   onClose: () => void;
 };
 
@@ -75,7 +76,7 @@ export const ProjectFormModal = ({ isOpen, selectedProject, onClose }: Props) =>
       imageKey = await storageService.uploadProjectImage(file);
     }
 
-    const payload: any = {
+    const payload: CreateInput<Project> = {
       title: data.title,
       slug: data.slug,
       shortDescription: data.shortDescription,

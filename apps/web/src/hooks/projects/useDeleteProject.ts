@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { DeleteProject } from "../../../core/application/useCases/Project/DeleteProject";
-import { ProjectAmplifyRepository } from "../../../core/infraestructure/repositories/ProjectAmplifyRepository";
+import { container } from "../../../core/infraestructure/container";
 
-const repository = new ProjectAmplifyRepository();
+const repository = container.projects;
 const deleteProject = new DeleteProject(repository);
 
 export const useDeleteProject = () => {

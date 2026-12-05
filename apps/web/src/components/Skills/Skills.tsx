@@ -51,7 +51,7 @@ const technologies: Record<SkillKey, ReactNode> = {
 }
 
 type Props = {
-    skills: SkillKey[]
+    skills: string[]
 }
 
 
@@ -62,7 +62,7 @@ export const Skills = ( {skills}: Props ) => {
     return (
         <div className='container-skills'>
             {
-                skills.map( skill => (<div key={`icon-${skill}`}>{technologies[skill]}</div>))
+                skills.map( skill => (<div key={`icon-${skill}`}>{technologies[skill as SkillKey]}</div>))
             }
         </div>
     )

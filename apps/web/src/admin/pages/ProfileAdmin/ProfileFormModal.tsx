@@ -1,3 +1,4 @@
+import type { Profile } from "../../../../core/domain/entities";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useCreateProfile } from "../../../hooks/profiles/useCreateProfile";
@@ -24,7 +25,7 @@ type ProfileForm = {
 
 type Props = {
   isOpen: boolean;
-  selectedProfile: any | null;
+  selectedProfile: Profile | null;
   onClose: () => void;
 };
 
@@ -55,7 +56,6 @@ export const ProfileFormModal = ({
       instagram: selectedProfile?.mediaSocial?.instagram ?? "",
       location: selectedProfile?.location ?? "",
       skills: selectedProfile?.skills?.join(", ") ?? "",
-      cv: selectedProfile?.cv ?? "",
     });
   }, [isOpen, selectedProfile, reset]);
 
@@ -95,13 +95,13 @@ export const ProfileFormModal = ({
       location: data.location || "",
       skills: normalizeArray(data.skills),
       cv: cvKey,
-      mediaSocial: JSON.stringify({
+      mediaSocial: {
             github: data.github || "",
             linkedin: data.linkedin || "",
             portfolio: data.portfolio || "",
             facebook: data.facebook || "",
             instagram: data.instagram || "",
-        }),
+        },
     };
 
     return {

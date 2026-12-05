@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { ProfileAmplifyRepository } from "../../../core/infraestructure/repositories/ProfileAmplifyRepository";
+import { container } from "../../../core/infraestructure/container";
 import { GetProfileById } from '../../../core/application/useCases/Profile/GetProfileById';
 
-const repository = new ProfileAmplifyRepository();
+const repository = container.profiles;
 const getProfileById = new GetProfileById(repository);
 
 export const useProfileById = (id: string) => {
