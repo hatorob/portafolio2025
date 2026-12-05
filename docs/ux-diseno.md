@@ -1,5 +1,6 @@
 # Diseño UI/UX: diagnóstico y propuesta de mejora
 
+
 Qué tiene hoy la interfaz, qué falla y cómo mejorarla, en orden de prioridad. Es una **propuesta**: nada de lo que está bajo "Propuesta" está implementado. Para qué hace cada página y qué es administrable, ver [`funcionamiento.md`](funcionamiento.md).
 
 > **Método y límites.** El diagnóstico sale de leer el código (componentes, SCSS, HTML) y de calcular los contrastes de color. **No se ha visto la web renderizada** ni se ha probado con lectores de pantalla, teclado o móviles reales, así que lo visual (espaciados, jerarquía, cómo se siente) hay que confirmarlo mirando la página. Los contrastes son cálculos WCAG, no mediciones de pantalla.
