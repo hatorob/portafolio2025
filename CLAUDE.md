@@ -15,11 +15,10 @@ Todo se escribe en español: código de negocio, mensajes, comentarios, commits 
 ## Comandos
 
 `pnpm install` · `pnpm lint` · `pnpm typecheck` · `pnpm build` · `pnpm dev` (frontend con datos mock) · `pnpm --filter web <script>`
-`pnpm gen` (compila shared y genera Prisma) · `pnpm --filter @portafolio/api test:cov` (unitarias). `test:e2e` necesita PostgreSQL: **solo en CI**, no se corre en la PC. Detalle de la API en `apps/api/README.md`.
+`pnpm gen` (compila shared y genera Prisma) · `pnpm --filter @portafolio/api test:cov` · `pnpm --filter web test` (unitarias). `test:e2e` necesita PostgreSQL: **solo en CI**, no se corre en la PC. Detalle en `apps/api/README.md` y `apps/web/README.md`.
 
-Frontend: `VITE_DATA_SOURCE` (`mock` por defecto, `graphql` desde la Fase 3) en `apps/web/.env`; ver `.env.example`.
+Frontend: `VITE_DATA_SOURCE` (`mock` en desarrollo, `graphql` por defecto en un build de producción) y `VITE_DEV_API` (a dónde reenvía Vite `/api`) en `apps/web/.env`; ver `.env.example`.
 `pnpm` bloquea los scripts de instalación: las excepciones están en `allowBuilds` de `pnpm-workspace.yaml`.
-Shared, Prisma y e2e llegan con el backend (Fase 2).
 
 ## Forma de trabajo
 
@@ -51,7 +50,7 @@ Shared, Prisma y e2e llegan con el backend (Fase 2).
 
 ## Seguridad y permisos
 
-- Sin registro público. Un único usuario ADMIN creado por el seed. Login devuelve JWT.
+- Sin registro público. Un único usuario ADMIN creado por el seed. Login devuelve un access token JWT (15 min) y deja un refresh token rotatorio en cookie `httpOnly`.
 - Lectura pública solo de lo publicado (`published = true` donde aplique). Crear, editar y borrar solo ADMIN.
 - La seguridad real está en la API; las guardias del frontend son comodidad.
 - Secretos fuera del código y del repo (`.env`, `amplify_outputs.json`).
@@ -62,6 +61,8 @@ Shared, Prisma y e2e llegan con el backend (Fase 2).
 - El access token vive solo en memoria: nunca en `localStorage` ni `sessionStorage`.
 - Prohibido `dangerouslySetInnerHTML`; el contenido se muestra como texto.
 - Llamadas a la API con rutas relativas (`/api/...`).
+- Nunca dos renovaciones de sesión a la vez: la API cierra la sesión si un refresh token se usa dos veces. Toda la lógica de sesión está en `SessionManager`; no llamar a `/api/auth/refresh` desde otro sitio.
+- El contrato con la API es `apps/api/schema.graphql`. Si cambia el esquema de la API: `UPDATE_SCHEMA=1 pnpm --filter @portafolio/api test`, confirmar el archivo y ajustar `core/infraestructure/graphql/entities.ts`; `contract.test.ts` falla si algo no coincide. Al editar, `null` borra un valor y `undefined` no lo cambia.
 - Accesibilidad: etiquetas en los campos, foco visible, navegación por teclado.
 
 ## Pruebas

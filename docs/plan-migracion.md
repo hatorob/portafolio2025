@@ -10,7 +10,8 @@ Cada fase sigue el mismo ciclo: plan → OK del dueño → implementar → verif
 | 0 | Preparación (rama, etiqueta, `CLAUDE.md`) | ✅ hecha (`3f33f35`) |
 | 1 | Monorepo y frontend desbloqueado | ✅ hecha (`a532a32`, `a2d0eaa`) |
 | 2 | Backend (`apps/api`) | ✅ hecha en código (`0996eec` … `f103b38`); **falta ver los e2e en verde en CI** |
-| 3+ | Ver "Fases siguientes" | ⏳ **siguiente** (por confirmar) |
+| 3 | Frontend real contra la API | ✅ hecha en código (`593ead5` … `5cc78fe`); **sin probar contra la API real** |
+| 4+ | Ver "Fases siguientes" | ⏳ **siguiente** (por confirmar) |
 
 ## Objetivo
 
@@ -81,11 +82,45 @@ Documentación de uso en [`apps/api/README.md`](../apps/api/README.md). Se hizo 
 - Dos `overrides` en `pnpm-workspace.yaml` (`@graphql-tools/utils`, `effect`) por vulnerabilidades altas transitivas: quitarlos cuando Apollo y Prisma las corrijan.
 - El texto original de esta fase se cortó en "Script de seed". No se recibió lo que venía después; si había algo más (p. ej. Dockerfile), está en las fases siguientes o falta.
 
+## Fase 3: frontend real ✅
+
+Documentación de uso en [`apps/web/README.md`](../apps/web/README.md). Seis pasos, cada uno con su commit:
+
+| Paso | Qué | Commit |
+|---|---|---|
+| 1 | Contrato de la API versionado (`apps/api/schema.graphql` + test que falla si cambia) y tipo de `VITE_DATA_SOURCE` | `593ead5` |
+| 2 | Cliente GraphQL base: `SessionManager` (token en memoria, una sola renovación, Web Locks), reintento tras `UNAUTHORIZED`, `ApiError`, Vitest en web | `3913a40` |
+| 3 | Repositorios GraphQL de proyectos, blogs, experiencias y perfil, con lista blanca de campos y test de contrato | `78ae348` |
+| 4 | Auth y archivos reales, `AuthUser {id, email, role}`, rama `graphql` en el `container`, caché que se reinicia al cambiar de sesión | `67206f4` |
+| 5 | Interfaz: errores de la API en los formularios, estados vacíos, vaciado real de campos, sesión perdida → `/login`, proxy `/api` de Vite | `5cc78fe` |
+| 6 | Documentación: README de web, `CLAUDE.md`, este plan | este commit |
+
+### Decisiones tomadas
+
+- **A.** Las páginas públicas piden siempre `published: true`, aunque el administrador tenga sesión (ya era así).
+- **B (revisada).** `@portafolio/shared` **no** es dependencia de web: la API prueba que su esquema coincide con sus esquemas Zod y web prueba que sus consultas coinciden con `schema.graphql`; así Zod no entra en el bundle. Si se quiere validación de formularios en el cliente, se añade entonces.
+- **C.** `VITE_DATA_SOURCE` vale `graphql` por defecto en un build de producción y `mock` en desarrollo.
+- **D.** El desarrollo sigue con datos mock; para probar con datos reales, Vite reenvía `/api` a una API del servidor (`VITE_DEV_API`).
+- **E.** `core` se queda en `apps/web`.
+- Las experiencias de Home se ordenan por fecha de inicio (un trabajo actual no tiene fin y la base manda los nulos al final).
+
+### Pendiente de verificar (lo que Fase 3 no pudo comprobar en la PC)
+
+- **Nada se ha visto en un navegador contra la API real.** Los 88 tests de web usan un `fetch` simulado y validan las consultas contra `schema.graphql`; la primera prueba de verdad es en el servidor.
+- Web Locks con dos pestañas reales (los tests usan un lock simulado) y el reinicio de la caché al cambiar de sesión.
+- **No hay pruebas de componentes** (falta jsdom y Testing Library). Páginas y formularios se revisaron leyendo el código.
+
+### Deuda conocida (detalle en el README de web)
+
+- Subida a medias (avatar y luego CV): si la segunda falla, el primer archivo queda huérfano.
+- Las opciones de tecnología de `/proyectos` y `/blogs` están escritas a mano (React, Angular).
+- Sin cookie válida el panel muestra el login, también ante un fallo de red pasajero.
+- Quedan sin actualizar el `README.md` de la raíz y el borrado de `amplify/` (Cierre).
+
 ## Fases siguientes (propuesta, por confirmar)
 
 Estas fases no están definidas por el dueño; son un borrador según el contexto inicial.
 
-- **Fase 3: frontend real.** Adaptador GraphQL en `core/infraestructure`, auth con JWT en memoria (con renovación de sesión) y subida de imágenes contra la API. `VITE_DATA_SOURCE=graphql`. Puntos del contrato de la API que el adaptador debe respetar: las imágenes son claves (la URL se arma con `/api/files/<clave>`), las fechas de experiencias son `AAAA-MM-DD`, el refresh token viaja en cookie `Secure` (en desarrollo local sobre http hará falta el mismo origen o un proxy de Vite), y el ADMIN ve borradores mientras el público solo lo publicado. Decidir también dónde vive `core` (hoy en `apps/web`).
 - **Fase 4: contenedores y CI.** Imágenes de `web` y `api`, `docker-compose.server.yml` en la red `proxy`, health checks, GitHub Actions con servicio postgres para las e2e y publicación de imágenes en GHCR. Los Dockerfile se escriben sin construirlos en la PC.
 - **Fase 5: despliegue.** Runner self-hosted que llama a un script fijo del servidor, creación del admin con el seed, carga del contenido real y, después, el túnel público.
 - **Cierre:** borrar `amplify/`, actualizar el README y retirar el soporte mock del arranque de producción.
