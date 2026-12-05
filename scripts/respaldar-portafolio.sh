@@ -11,17 +11,18 @@
 set -euo pipefail
 
 # PORTAFOLIO_DIR y BACKUP_DIR existen para probar el script; sudo/cron como root no los cambian en producción.
-DIR=${PORTAFOLIO_DIR:-/opt/portafolio}
+DIR=${PORTAFOLIO_DIR:-/srv/proyectos/portafolio}
 DESTINO=${BACKUP_DIR:-/var/backups/portafolio}
 DIAS=14
 
 cd "$DIR"
-[ -f docker-compose.server.yml ] || { echo "Falta docker-compose.server.yml en $DIR" >&2; exit 2; }
+# El compose se elige con COMPOSE_FILE en el .env del clon (igual que en el script de despliegue).
+grep -qsE '^COMPOSE_FILE=' .env || { echo "Falta el .env con COMPOSE_FILE en $DIR" >&2; exit 2; }
 
 exec 9>"$DIR/.respaldar.lock"
 flock -n 9 || { echo "Ya hay un respaldo en curso" >&2; exit 1; }
 
-compose() { docker compose -f docker-compose.server.yml "$@"; }
+compose() { docker compose "$@"; }
 
 umask 077                       # solo root lee las copias: contienen el hash de la contraseña
 mkdir -p "$DESTINO"
