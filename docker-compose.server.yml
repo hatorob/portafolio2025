@@ -55,7 +55,10 @@ services:
       db:
         condition: service_healthy
     networks:
-      - interna            # solo el web (nginx) llega a la API; Caddy no
+      interna:
+        # Nombre único: el web también está en la red `proxy`, compartida con otros proyectos (Bastion tiene su propio `api`),
+        # y el nombre genérico `api` resolvería a las dos APIs y repartiría las peticiones entre ellas.
+        aliases: ["portafolio-api"]   # solo el web (nginx) llega a la API; Caddy no
     mem_limit: 768m
 
   web:

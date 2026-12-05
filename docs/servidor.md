@@ -133,6 +133,8 @@ El CoreDNS de `/srv/proxy/Corefile` sirve `*.bastion.internal`. Revisa si el nom
 - **Volver a una versión anterior** (el commit tiene que seguir en GHCR; se conservan las últimas 15 versiones): `sudo /usr/local/bin/desplegar-portafolio <commit de 40 caracteres>`.
 - **Si el despliegue no queda sano**, el script vuelve solo al `TAG` anterior y el job de Actions queda en rojo con los últimos logs de la API. Si el `TAG` anterior era `main`, no hay versión fija a la que volver y el `TAG` queda en el commit nuevo: revisa los logs.
 
+- **`/api/...` responde `Cannot POST ...` o 404 a ratos:** el nombre de un servicio puede existir en otro proyecto de la red `proxy`. Por eso nginx llega a la API por el alias único `portafolio-api` y no por `api`. Para comprobarlo: `sudo docker compose exec web nslookup portafolio-api` debe dar una sola dirección (la de esta API). Regla para cualquier servicio nuevo que esté en `proxy`: nombre o alias con prefijo `portafolio-`.
+
 Volver a una versión anterior **no deshace migraciones** de la base de datos. Una migración destructiva exige restaurar una copia de seguridad (sección 9).
 
 ## 9. Copias de seguridad

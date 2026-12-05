@@ -39,8 +39,8 @@ docker run -d --name humo-db --network "$RED" \
   postgres:18-alpine >/dev/null
 esperar docker exec humo-db pg_isready -U postgres -d portafolio
 
-# El contenedor se llama `api`: es el nombre que usa nginx.conf.
-docker run -d --name api --network "$RED" -v humo-files:/app/storage \
+# nginx.conf llega a la API por el alias `portafolio-api`, igual que en el compose del servidor.
+docker run -d --name api --network "$RED" --network-alias portafolio-api -v humo-files:/app/storage \
   -e NODE_ENV=production -e PORT=3000 -e LOG_LEVEL=info \
   -e DATABASE_URL='postgresql://postgres:postgres@humo-db:5432/portafolio?schema=public' \
   -e WEB_ORIGIN=https://portafolio.humo.test \
