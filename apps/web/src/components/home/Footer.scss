@@ -1,0 +1,26 @@
+.pie {
+  border-top: 1px solid var(--color-divisor);
+
+  &__contenido {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-4);
+    max-width: calc(var(--contenedor) + 2 * var(--contenedor-lateral));
+    margin: 0 auto;
+    padding: var(--espacio-8) var(--contenedor-lateral);
+    color: var(--color-texto-apagado);
+    font: 400 var(--texto-14) / 1.4 var(--fuente-texto);
+    @media (max-width: 640px) { padding: var(--espacio-6) var(--espacio-5); }
+  }
+
+  &__marca {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-2);
+    font-family: var(--fuente-mono);
+    img { display: block; height: 22px; width: auto; }
+  }
+}
