@@ -31,8 +31,7 @@ Las pruebas e2e de la API necesitan PostgreSQL y corren solo en GitHub Actions. 
 Corre en un servidor propio con Docker, detrás de Caddy. [`docker-compose.server.yml`](docker-compose.server.yml) levanta `db` (PostgreSQL), `api` y `web` (nginx, que sirve la SPA y reenvía `/api`); solo `web` se conecta a la red de Caddy y no se publica ningún puerto.
 
 - Las imágenes las construye GitHub Actions y las publica en GHCR al hacer merge a `main`, después de las pruebas y de una prueba de humo ([`scripts/humo-imagenes.sh`](scripts/humo-imagenes.sh)).
-- En el servidor: copiar [`.env.example`](.env.example) a `.env` con valores reales y levantar el compose.
-- Primera vez, crear el único usuario administrador: `docker compose -f docker-compose.server.yml exec api node dist/scripts/seed.js`.
-- Caddy apunta a `reverse_proxy portafolio-web:80`.
+- Un runner de GitHub instalado en el servidor despliega solo cada merge a `main`.
+- Puesta en marcha paso a paso (carpeta, `.env`, runner, Caddy, primer despliegue y seed): [`docs/servidor.md`](docs/servidor.md).
 
 No hay registro público: el administrador es el único usuario. El estado de la migración y lo que falta por verificar está en [`docs/plan-migracion.md`](docs/plan-migracion.md).
