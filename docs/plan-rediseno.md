@@ -181,3 +181,18 @@ Rama `feat/rediseno-2-api`, desde `develop`. Todo aditivo.
 - **Convención de los textos iniciales:** los prefijos de terminal (`$ `, `// `) van guardados en el texto; los puntos `●` los pinta la web.
 - **Textos que no estaban en el mockup:** `seoTitle`, `seoDescription` y los subtítulos vacíos de proyectos, habilidades y blog; hay que revisarlos desde el panel.
 - **Pruebas:** unitarias y e2e (permisos, validación, registro único, `impact`); `scripts/probar-migracion-habilidades.sh` en el job `e2e` del CI (base con perfiles reales, idempotencia y base sin perfiles). Nada de esto corre en el PC del dueño.
+
+## 12. Fases 3 a 5 implementadas (web)
+
+Rama `feat/rediseno-3-5-web`, desde `develop`.
+
+- **Datos:** entidades, repositorios (GraphQL y mock), casos de uso y hooks de `SiteContent` y `SkillGroup`. `["site"]` se mantiene fresco 5 minutos; las mutaciones refrescan su clave.
+- **Sistema visual:** tokens en `_tokens.scss`, fuentes locales (sin Google Fonts ni su CSP), componentes `ui/` (Button, Chip, Pill, Card, Section, Field/Input/Textarea/Select/Check, Modal con `<dialog>`, StatusBlock, Toast).
+- **Público:** Home «Del cable al código», proyectos, blog, artículo, detalle, login y 404 con el sistema; enlace «Saltar al contenido», un `h1` por página, `fetchpriority` en la foto de la portada y el resto de imágenes diferidas.
+- **Acento y SEO:** `SiteTheme` aplica el acento y la cabecera desde `SiteContent`; el último acento se recuerda en el navegador.
+- **Panel:** barra lateral, inicio con conteos, listas como filas con estado visible, `FormDialog` (cambios sin guardar, eliminar con confirmación), campos con etiqueta, ayuda y error, tecnologías como etiquetas, responsabilidades como lista, vista previa de imágenes, slug autogenerado y avisos. Páginas nuevas `Sitio` y `Habilidades`. `Profile.skills` sale del formulario.
+- **Desviaciones:** sin Tailwind (los estilos usan los tokens). El orden de habilidades se cambia con ↑ ↓, no arrastrando.
+- **Limpieza:** borrados Navbar, Footer, Cards, FloatingSocialLinks, Skills, `useOnView`, `ProfileStore` y `pages/Experiences`.
+- **Pruebas:** tokens/acento, `home.ts`, `slug.ts`, documentos GraphQL de `site`, Home y páginas públicas, y regresión del borrado.
+- **Sin verificar:** el aspecto en pantalla, los 375 px y el teclado del panel; ver [`funcionamiento.md`](funcionamiento.md) §8.
+

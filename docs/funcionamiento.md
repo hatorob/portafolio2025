@@ -51,7 +51,7 @@ Ocho tablas en PostgreSQL ([`apps/api/prisma/schema.prisma`](../apps/api/prisma/
 | **User** | email (único), passwordHash (argon2id), role (`ADMIN`), lastLoginAt | Una sola cuenta, creada por el seed |
 | **RefreshToken** | userId, familyId, tokenHash, expiresAt, revokedAt, replacedById, userAgent, ip | Solo se guardan hashes; no se purgan los vencidos |
 | **Profile** | fullName, role, bio, photo, avatarKey, email, location, skills[], cv, mediaSocial `{github, linkedin, portfolio, facebook, instagram}` | `photo` y `avatarKey` coexisten (`photo` es la que se muestra) |
-| **Project** | title, slug (único), shortDescription, imageKey, demoUrl, repoUrl, skills[], featured, published, publishedAt, type (`PROFESSIONAL`/`ACADEMIC`), priority (entero), adminEmail, impact (texto corto, opcional) | `featured` y `publishedAt` no cambian lo que ve el público (ver §5) |
+| **Project** | title, slug (único), shortDescription, imageKey, demoUrl, repoUrl, skills[], featured, published, publishedAt, type (`PROFESSIONAL`/`ACADEMIC`), priority (entero), adminEmail, impact (texto corto, opcional) | `featured` pone el proyecto primero en la Home (ver §5) |
 | **Experience** | company, companyDescription, role, area, responsibilities[], skills[], dateInit, dateEnd, current | Fechas sin hora (`AAAA-MM-DD`) |
 | **Blog** | title, slug (único), shortDescription, content, coverImageKey, skills[], published, publishedAt | `content` es texto plano |
 | **SiteContent** | textos del hero, cifras (`stats`, máx. 4), secciones (`sections`: visible, navLabel, kicker, title, titleHighlight, subtitle), footerText, SEO, ogImageKey, accent | Registro único (`id = 1`, `CHECK` en la base): solo se lee y se edita. Lo carga una migración con los textos del mockup |
@@ -63,50 +63,48 @@ Las listas aceptan `limit` (máximo 100, 50 por defecto), `offset`, filtros y or
 
 ## 4. Mapa del sitio
 
-| Ruta | Estado | Qué muestra |
-|---|---|---|
-| `/` | Funciona | Presentación, habilidades, experiencia, proyectos profesionales y académicos, últimos blogs |
-| `/proyectos` | Funciona | Listado con búsqueda y filtros |
-| `/proyectos/:slug` | **Sin hacer** | Solo un título "Project"; las tarjetas no enlazan a ella |
-| `/blogs` | Funciona | Listado con búsqueda y filtro |
-| `/blogs/:slug` | Funciona | Artículo (texto plano), fecha, tecnologías y portada |
-| `/login` | Funciona | Acceso al panel |
-| `/admin` | **Vacía** | Página de inicio del panel con solo el texto "HomeAdmin" |
-| `/admin/perfil`, `/admin/experiencia`, `/admin/proyectos`, `/admin/blogs` | Funcionan | Gestión de cada sección |
-
-No hay página 404 propia ni `errorElement`: una ruta inexistente muestra el error por defecto de react-router. `src/pages/Experiences` existe pero no está conectada a ninguna ruta.
+| Ruta | Qué muestra |
+|---|---|
+| `/` | «Del cable al código»: portada, cifras, experiencia, proyectos destacados, habilidades, blog y contacto. Todos los textos salen de `SiteContent` |
+| `/proyectos`, `/proyectos/:slug` | Listado con búsqueda y filtro por tecnología; detalle con imagen, impacto y enlaces |
+| `/blogs`, `/blogs/:slug` | Listado y artículo (texto plano) |
+| `/login` | Acceso al panel (errores dentro del formulario) |
+| `/admin` | Inicio con conteos de proyectos, artículos y experiencias |
+| `/admin/sitio` | Textos y ajustes del sitio, en pestañas: Portada, Cifras, Secciones, Contacto y pie, SEO, Tema |
+| `/admin/habilidades` | Grupos de habilidades, ordenables con ↑ ↓ |
+| `/admin/perfil`, `/admin/experiencia`, `/admin/proyectos`, `/admin/blogs` | Gestión de cada sección |
+| cualquier otra | Página 404 propia |
 
 ## 5. Qué se puede administrar y qué no
 
 ### 5.1 Desde el panel (`/admin`)
 
-| Sección | Campos que se editan | Acciones |
-|---|---|---|
-| **Perfil** (uno solo) | Nombre, rol, foto, email, ubicación, skills, CV (PDF), GitHub, LinkedIn, Portfolio, Facebook, Instagram, bio | Crear (solo si no existe), editar, borrar |
-| **Experiencia** | Empresa, rol, área, responsabilidades, skills, fecha de inicio y de fin, "trabajo actual", descripción de la empresa | Crear, editar, borrar |
-| **Proyectos** | Título, slug, demo, repositorio, skills, tipo, prioridad, fecha de publicación, destacado, publicado, descripción corta, imagen | Crear, editar, borrar (borra también la imagen) |
-| **Blogs** | Título, slug, skills, publicado, fecha de publicación, contenido, descripción corta, portada | Crear, editar, borrar |
+| Sección | Qué se edita |
+|---|---|
+| **Sitio** (registro único) | Portada (etiqueta, titular y su parte resaltada, presentación, botones, comando del terminal, disponibilidad), cifras, las 5 secciones (visible, texto del menú, etiqueta, título, parte resaltada, subtítulo), pie, SEO (título, descripción, imagen para compartir) y color de acento (4 opciones) |
+| **Habilidades** | Grupos con nombre, orden y habilidades |
+| **Perfil** (uno solo) | Nombre, rol, bio, correo, ubicación, foto, CV (PDF) y redes. `Profile.skills` ya no se edita (la columna se conserva) |
+| **Experiencia** | Empresa, rol, área, fechas, «trabajo actual», descripción, responsabilidades (una por línea) y tecnologías |
+| **Proyectos** | Título, slug, descripción, impacto, tipo, prioridad, enlaces, tecnologías, imagen, fecha, publicado, destacado |
+| **Blog** | Título, slug, descripción, contenido, etiquetas, portada, fecha, publicado |
 
 Cosas que conviene saber al editar:
 
-- **Skills, responsabilidades:** se escriben separadas por comas. Una coma dentro de una frase la parte en dos elementos.
-- **Slug:** se escribe a mano y debe ser único; no se genera desde el título.
-- **Publicar un proyecto o blog** es la casilla "Publicado". Si se marca sin fecha, se usa la de ese momento.
-- **Una imagen nueva** reemplaza a la anterior y la anterior se borra del servidor. Si el guardado falla, la recién subida también se borra.
+- **Slug:** se propone desde el título al crear y se puede cambiar; debe ser único. Al editar no cambia solo.
+- **Publicar** es la casilla «Publicado». Si se marca sin fecha, se usa la de ese momento. Las listas del panel incluyen los borradores; la parte pública no.
+- **Una imagen o CV nuevo** reemplaza al anterior y el anterior se borra del servidor. Si el guardado falla, lo recién subido también se borra.
+- **Cerrar con cambios sin guardar** pide confirmación; **eliminar** también. Al guardar sale un aviso breve.
 - **Los errores de la API** (validación, sesión vencida, red) se muestran dentro del formulario.
-- Las listas del panel **incluyen los borradores**; la parte pública no.
+- **El acento** se guarda en el navegador de cada visitante para que no parpadee el color por defecto al cargar.
 
 ### 5.2 Lo que sale de la base, pero con reglas fijas en el código
 
-| Qué | Regla actual (en `Home.tsx` y los listados) |
+| Qué | Regla |
 |---|---|
-| Experiencias en la Home | Las 50 primeras (límite por defecto de la API), de más reciente a más antigua por fecha de inicio |
-| Proyectos profesionales en la Home | Publicados, tipo `PROFESSIONAL`, hasta **5**, por `priority` ascendente (menor número, primero) |
-| Proyectos académicos en la Home | Igual, tipo `ACADEMIC`, hasta **5** |
-| Blogs en la Home | Publicados, hasta **3**, el más nuevo primero |
-| Listados `/proyectos` y `/blogs` | Publicados, orden por fecha de creación descendente, **sin paginación** |
-
-`featured` (destacado) y `publishedAt` se guardan pero **no afectan** nada de lo que ve el visitante. El panel ordena los proyectos por prioridad descendente, la Home por ascendente.
+| Proyectos en la Home | Hasta 6 publicados por tipo; los destacados primero (`featured`), luego por `priority` ascendente (menor número, primero). El panel ordena igual |
+| Blogs en la Home | Publicados, los más nuevos primero |
+| Listados `/proyectos` y `/blogs` | Publicados, sin paginación |
+| Iconos y colores de las habilidades | No hay: se muestran como texto |
 
 ### 5.3 Lo que NO se puede administrar (está escrito en el código)
 
@@ -114,17 +112,13 @@ Cambiarlo exige editar código y volver a desplegar.
 
 | Qué | Dónde está |
 |---|---|
-| Frase de presentación "Apasionado por el mundo IT, con más de 4 años de experiencia…", "Yo soy," y los títulos de sección (HABILIDADES FRONTEND - BACKEND, Experiencia laboral, Proyectos profesionales, Proyectos académicos, Blogs, "Ver más") | `src/pages/Home/Home.tsx` |
-| Nombre y rol de reserva (si no hay perfil) | `Home.tsx` |
-| Menú (Inicio, Proyectos, Blogs), logo, pie de página y su imagen de marca | `Navbar.tsx`, `Footer.tsx`, `public/LOGO.svg`, `public/marca.png` |
-| Etiquetas de las tarjetas ("Cargo:", "Área:", "Responsabilidades:", "Habilidades:", "Actualidad", "Leer más") | `CardExp.tsx`, `CardBlog.tsx`, `utils/formateDateRange.ts` |
-| **Iconos de habilidades:** solo existen 18 (html, css, javascript, typescript, angular, bootstrap, react, nodejs, php, db, mysql, mongodb, postgresql, git, aws, prisma, next, tailwind). Una clave que no esté en esa lista no pinta nada | `components/Skills/Skills.tsx` |
-| Opciones del filtro de tecnología de proyectos y blogs: solo "react" y "angular" | `Projects.tsx`, `Blogs.tsx` |
-| Título de la pestaña ("AlejandroToroDev"), favicon e idioma de la página | `index.html` |
-| Colores, tipografías y espaciados | `src/styles/base/_variables.scss` |
-| Los datos de la API (`bio`, `email` y `location` del perfil) se guardan y se editan, **pero ninguna página pública los muestra** | — |
+| Logo del encabezado y marca del pie | `public/LOGO.svg`, `public/marca.png` |
+| Etiquetas de las tarjetas («Actualidad», «Leer más», etc.) | Componentes de `src/components/home` y `utils/formateDateRange.ts` |
+| Colores, tipografías y espaciados | `src/styles/base/_tokens.scss` |
+| Los 4 colores de acento posibles | `ACCENTS` en `packages/shared` y la web |
+| **Metas para los rastreadores** | `index.html` trae valores fijos de respaldo: quien no ejecuta JavaScript (rastreadores, vista previa al compartir) ve esos, no los del panel |
 
-Tampoco existen hoy: reordenar proyectos arrastrando, vista previa antes de publicar, edición de Markdown o texto enriquecido en blogs, filtro en la lista de experiencias del panel, ni gestión de usuarios (una sola cuenta, sin cambio de contraseña desde el panel).
+Tampoco existen: reordenar proyectos arrastrando, vista previa antes de publicar, Markdown en blogs, y gestión de usuarios (una sola cuenta, sin cambio de contraseña desde el panel).
 
 ## 6. Flujos principales
 
@@ -136,20 +130,21 @@ Tampoco existen hoy: reordenar proyectos arrastrando, vista previa antes de publ
 
 ## 7. Defectos y límites conocidos
 
-Funcionales (encontrados al leer el código; confirmados los de las claves de caché, la ruta del blog y el perfil):
+Resueltos en el rediseño: las listas del panel ya se refrescan tras borrar (claves de caché en plural, con prueba); el detalle del blog usa `useParams`; `/proyectos/:slug`, `/admin` y el 404 existen.
 
-1. **Las listas del panel no se refrescan tras borrar** blogs, experiencias o perfil: los hooks de borrado invalidan `["blog"]`, `["experience"]` y `["profile"]`, pero las listas usan `["blogs"]`, `["experiences"]` y `["profiles"]`. Los proyectos sí funcionan. Se arregla cambiando tres claves.
-2. **El detalle de blog lee el slug de la URL con `useLocation`** en vez de `useParams`; funciona, pero es frágil.
-3. **Los dos filtros de `/proyectos` comparten `id="technology"`** (HTML inválido).
-4. **La búsqueda se lanza en cada tecla**, sin espera, y las listas no se paginan aunque la API lo soporta.
-5. **`/proyectos/:slug` y `/admin` son páginas vacías** y `featured` no se usa.
-6. **Subida a medias:** si se suben avatar y CV y falla el segundo, el primero queda huérfano en el servidor. Tampoco se purgan los refresh tokens vencidos.
-7. **Sin pruebas de componentes** (páginas y formularios solo se revisan con tipos, lint y a mano).
+Siguen pendientes:
+
+1. **La búsqueda se lanza en cada tecla**, sin espera, y las listas no se paginan aunque la API lo soporta.
+2. **Subida a medias:** si se suben foto y CV y falla el segundo, se limpian ambos, pero una caída entre el guardado y la limpieza del archivo viejo deja un archivo huérfano. Tampoco se purgan los refresh tokens vencidos.
+3. **SEO para rastreadores:** ver 5.3. Resolverlo exigiría renderizar en servidor o servir las metas desde el proxy.
+4. **El orden de habilidades** se guarda con una petición por grupo movido; si una falla, el orden queda a medias hasta repetirlo.
+5. **Sin e2e del panel:** hay pruebas unitarias y de componentes, pero ningún recorrido real contra la API.
 
 De despliegue: ver la deuda en [`plan-migracion.md`](plan-migracion.md) (contadores de intentos en memoria, copias de seguridad en el mismo disco, etc.).
 
 ## 8. Qué falta por verificar
 
-- Nada se ha visto en un navegador con datos reales; las pruebas del frontend usan un `fetch` simulado.
-- Los datos del mock (`core/infraestructure/mock/data.ts`) son de ejemplo: no se sabe qué contenido real hay o habrá en la base.
-- Los e2e de la API, la migración SQL y las imágenes de Docker se validan por primera vez en el CI y en el servidor.
+- Nada se ha visto en un navegador con datos reales; las pruebas del frontend usan datos de ejemplo en memoria.
+- La parte visual (fidelidad al mockup, 375 px, foco y teclado en el panel) la valida tu ojo con `pnpm dev`.
+- Los e2e de la API, las migraciones y las imágenes de Docker se validan por primera vez en el CI y en el servidor.
+- Antes del merge a `main` conviene `sudo respaldar-portafolio` en el servidor: las migraciones del rediseño crean tablas y cargan los textos iniciales.

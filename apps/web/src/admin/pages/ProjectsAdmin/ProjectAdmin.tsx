@@ -12,7 +12,7 @@ export const ProjectAdmin = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const { data: projects = [], isLoading, error } = useProjects();
 
-  const sorted = useMemo(() => [...projects].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0)), [projects]);
+  const sorted = useMemo(() => [...projects].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0)), [projects]);
   const sugerencias = useMemo(() => [...new Set(projects.flatMap((p) => p.skills))].sort(), [projects]);
 
   const open = (project: Project | null) => { setSelectedProject(project); setIsModalOpen(true); };

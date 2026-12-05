@@ -172,7 +172,7 @@ export const ProjectFormModal = ({ isOpen, selectedProject, onClose, sugerencias
           <option value="ACADEMIC">Académico</option>
         </Select>
       </Field>
-      <Field etiqueta="Prioridad" ayuda="Mayor número, aparece antes.">
+      <Field etiqueta="Prioridad" ayuda="Menor número, aparece antes.">
         <Input type="number" {...register("priority", { valueAsNumber: true })} />
       </Field>
       <Field etiqueta="Demo (URL)">
