@@ -116,4 +116,33 @@ Las imágenes se publican en el primer merge a `main` y **nacen privadas**. Desp
 - **Volver a una versión anterior** (el commit tiene que seguir en GHCR; se conservan las últimas 15 versiones): `sudo /usr/local/bin/desplegar-portafolio <commit de 40 caracteres>`.
 - **Si el despliegue no queda sano**, el script vuelve solo a la versión anterior y el job de Actions queda en rojo con los últimos logs.
 
-Volver a una versión anterior **no deshace migraciones** de la base de datos. Una migración destructiva exige restaurar una copia de seguridad (siguiente paso del plan).
+Volver a una versión anterior **no deshace migraciones** de la base de datos. Una migración destructiva exige restaurar una copia de seguridad (sección 8).
+
+## 8. Copias de seguridad
+
+El [script](../scripts/respaldar-portafolio.sh) guarda la base de datos (`pg_dump`) y los archivos subidos (imágenes y CV) en `/var/backups/portafolio`, comprueba que ambas copias se pueden leer y borra las de más de 14 días. Sin esto, un fallo del disco o una migración mala pierde todo el contenido.
+
+```bash
+sudo install -o root -g root -m 0755 scripts/respaldar-portafolio.sh /usr/local/bin/respaldar-portafolio
+sudo /usr/local/bin/respaldar-portafolio        # probarlo una vez a mano
+echo '30 3 * * * root /usr/local/bin/respaldar-portafolio >> /var/log/portafolio-respaldo.log 2>&1' | sudo tee /etc/cron.d/portafolio-respaldo
+```
+
+Se ejecuta cada día a las 3:30. Si falla, solo queda escrito en `/var/log/portafolio-respaldo.log`: **mira ese log de vez en cuando**. Las copias están en el mismo disco del servidor; para que sirvan ante un fallo del disco, cópialas también a otro disco o equipo (p. ej. `rsync`).
+
+### Restaurar (y probarlo una vez, antes de necesitarlo)
+
+Un respaldo que nunca se ha restaurado no se sabe si sirve. Prueba el procedimiento cuando el sitio ya tenga contenido, y mejor en una ventana tranquila: reemplaza los datos actuales.
+
+```bash
+cd /opt/portafolio
+C="sudo docker compose -f docker-compose.server.yml"
+$C stop web api                                   # nadie escribe mientras se restaura
+# base de datos (elige el archivo db-AAAAMMDD-HHMMSS.dump)
+$C exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < /var/backups/portafolio/db-XXXX.dump
+# archivos subidos
+$C run --rm --no-deps -T api sh -c 'rm -rf /app/storage/* && tar -xzf - -C /app/storage' < /var/backups/portafolio/archivos-XXXX.tar.gz
+$C up -d
+```
+
+Después comprueba que el sitio carga, que puedes entrar al panel y que las imágenes se ven.
