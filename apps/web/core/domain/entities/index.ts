@@ -29,6 +29,7 @@ export interface Project extends Timestamps {
   publishedAt?: string | null;
   type?: ProjectType | null;
   priority: number;
+  impact?: string | null;
   adminEmail?: string | null;
 }
 
