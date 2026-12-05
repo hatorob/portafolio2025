@@ -28,3 +28,14 @@ dist-ssr
 .amplify
 amplify_outputs*
 amplifyconfiguration*
+# env
+.env
+.env.*
+!.env.example
+
+# Archivos subidos (imágenes y CV): nunca al repositorio.
+apps/api/storage/
+apps/api/storage-e2e/
+# Cliente de Prisma generado.
+apps/api/src/generated/
+*.tsbuildinfo
