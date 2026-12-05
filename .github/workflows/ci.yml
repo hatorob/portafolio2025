@@ -73,9 +73,24 @@ jobs:
       # Crea la base, aplica las migraciones (prisma migrate deploy) y corre las pruebas.
       - run: pnpm --filter @portafolio/api test:e2e
 
+  humo:
+    name: Prueba de humo de las imágenes
+    needs: [verify, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir las imágenes
+        run: |
+          docker build -f apps/api/Dockerfile --target prod -t portafolio-api:humo .
+          docker build -f apps/web/Dockerfile --target prod -t portafolio-web:humo .
+      # db + api + web como en el servidor: migraciones, seed, login y nginx.
+      - run: bash scripts/humo-imagenes.sh
+
   docker:
     name: Imagen ${{ matrix.app }}
-    needs: [verify, e2e]
+    # Solo se publica lo que pasó la prueba de humo.
+    needs: [verify, e2e, humo]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
