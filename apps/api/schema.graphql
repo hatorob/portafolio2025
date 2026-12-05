@@ -1,0 +1,301 @@
+# Generado por src/graphql/schema-contract.spec.ts. No editar a mano: UPDATE_SCHEMA=1 pnpm --filter @portafolio/api test
+
+type Blog {
+  content: String!
+  coverImageKey: String
+  createdAt: DateTime!
+  id: ID!
+  published: Boolean!
+  publishedAt: DateTime
+  shortDescription: String!
+  skills: [String!]!
+  slug: String!
+  title: String!
+  updatedAt: DateTime!
+}
+
+input BlogFilter {
+  published: Boolean
+  search: String
+  skills: [String!]
+  slug: String
+}
+
+input BlogListOptions {
+  filter: BlogFilter
+  limit: Int
+  offset: Int
+  orderBy: BlogOrderBy
+}
+
+input BlogOrderBy {
+  direction: SortDirection!
+  field: BlogSortField!
+}
+
+enum BlogSortField {
+  createdAt
+  publishedAt
+  title
+}
+
+input CreateBlogInput {
+  content: String!
+  coverImageKey: String
+  published: Boolean
+  publishedAt: String
+  shortDescription: String!
+  skills: [String!]
+  slug: String!
+  title: String!
+}
+
+input CreateExperienceInput {
+  area: String
+  company: String!
+  companyDescription: String
+  current: Boolean
+  dateEnd: String
+  dateInit: String!
+  responsibilities: [String!]
+  role: String!
+  skills: [String!]
+}
+
+input CreateProfileInput {
+  avatarKey: String
+  bio: String
+  cv: String
+  email: String
+  fullName: String!
+  location: String
+  mediaSocial: MediaSocialInput
+  photo: String
+  role: String!
+  skills: [String!]
+}
+
+input CreateProjectInput {
+  adminEmail: String
+  demoUrl: String
+  featured: Boolean
+  imageKey: String
+  priority: Int
+  published: Boolean
+  publishedAt: String
+  repoUrl: String
+  shortDescription: String!
+  skills: [String!]
+  slug: String!
+  title: String!
+  type: ProjectType
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Experience {
+  area: String
+  company: String!
+  companyDescription: String
+  createdAt: DateTime!
+  current: Boolean!
+  dateEnd: String
+  dateInit: String!
+  id: ID!
+  responsibilities: [String!]!
+  role: String!
+  skills: [String!]!
+  updatedAt: DateTime!
+}
+
+input ExperienceFilter {
+  current: Boolean
+}
+
+input ExperienceListOptions {
+  filter: ExperienceFilter
+  limit: Int
+  offset: Int
+  orderBy: ExperienceOrderBy
+}
+
+input ExperienceOrderBy {
+  direction: SortDirection!
+  field: ExperienceSortField!
+}
+
+enum ExperienceSortField {
+  createdAt
+  dateEnd
+  dateInit
+}
+
+type MediaSocial {
+  facebook: String
+  github: String
+  instagram: String
+  linkedin: String
+  portfolio: String
+}
+
+input MediaSocialInput {
+  facebook: String
+  github: String
+  instagram: String
+  linkedin: String
+  portfolio: String
+}
+
+type Mutation {
+  createBlog(input: CreateBlogInput!): Blog!
+  createExperience(input: CreateExperienceInput!): Experience!
+  createProfile(input: CreateProfileInput!): Profile!
+  createProject(input: CreateProjectInput!): Project!
+  deleteBlog(id: ID!): Blog!
+  deleteExperience(id: ID!): Experience!
+  deleteProfile(id: ID!): Profile!
+  deleteProject(id: ID!): Project!
+  updateBlog(id: ID!, input: UpdateBlogInput!): Blog!
+  updateExperience(id: ID!, input: UpdateExperienceInput!): Experience!
+  updateProfile(id: ID!, input: UpdateProfileInput!): Profile!
+  updateProject(id: ID!, input: UpdateProjectInput!): Project!
+}
+
+type Profile {
+  avatarKey: String
+  bio: String
+  createdAt: DateTime!
+  cv: String
+  email: String
+  fullName: String!
+  id: ID!
+  location: String
+  mediaSocial: MediaSocial
+  photo: String
+  role: String!
+  skills: [String!]!
+  updatedAt: DateTime!
+}
+
+type Project {
+  adminEmail: String
+  createdAt: DateTime!
+  demoUrl: String
+  featured: Boolean!
+  id: ID!
+  imageKey: String
+  priority: Int!
+  published: Boolean!
+  publishedAt: DateTime
+  repoUrl: String
+  shortDescription: String!
+  skills: [String!]!
+  slug: String!
+  title: String!
+  type: ProjectType
+  updatedAt: DateTime!
+}
+
+input ProjectFilter {
+  featured: Boolean
+  published: Boolean
+  search: String
+  skills: [String!]
+  slug: String
+  type: ProjectType
+}
+
+input ProjectListOptions {
+  filter: ProjectFilter
+  limit: Int
+  offset: Int
+  orderBy: ProjectOrderBy
+}
+
+input ProjectOrderBy {
+  direction: SortDirection!
+  field: ProjectSortField!
+}
+
+enum ProjectSortField {
+  createdAt
+  priority
+  publishedAt
+  title
+}
+
+enum ProjectType {
+  ACADEMIC
+  PROFESSIONAL
+}
+
+type Query {
+  blog(id: ID!): Blog
+  blogs(options: BlogListOptions): [Blog!]!
+  experience(id: ID!): Experience
+  experiences(options: ExperienceListOptions): [Experience!]!
+  profile(id: ID!): Profile
+  profiles: [Profile!]!
+  project(id: ID!): Project
+  projects(options: ProjectListOptions): [Project!]!
+}
+
+enum SortDirection {
+  asc
+  desc
+}
+
+input UpdateBlogInput {
+  content: String
+  coverImageKey: String
+  published: Boolean
+  publishedAt: String
+  shortDescription: String
+  skills: [String!]
+  slug: String
+  title: String
+}
+
+input UpdateExperienceInput {
+  area: String
+  company: String
+  companyDescription: String
+  current: Boolean
+  dateEnd: String
+  dateInit: String
+  responsibilities: [String!]
+  role: String
+  skills: [String!]
+}
+
+input UpdateProfileInput {
+  avatarKey: String
+  bio: String
+  cv: String
+  email: String
+  fullName: String
+  location: String
+  mediaSocial: MediaSocialInput
+  photo: String
+  role: String
+  skills: [String!]
+}
+
+input UpdateProjectInput {
+  adminEmail: String
+  demoUrl: String
+  featured: Boolean
+  imageKey: String
+  priority: Int
+  published: Boolean
+  publishedAt: String
+  repoUrl: String
+  shortDescription: String
+  skills: [String!]
+  slug: String
+  title: String
+  type: ProjectType
+}

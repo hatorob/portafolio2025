@@ -33,8 +33,8 @@ function build(): Container {
       storage: new MockStorageService(),
     };
   }
-  // shortcut: el adaptador GraphQL llega en la Fase 2, cuando exista la API.
-  throw new Error(`VITE_DATA_SOURCE="${source}" aún no está implementado (Fase 2). Usa "mock".`);
+  // shortcut: el adaptador GraphQL llega en la Fase 3 (la API ya existe).
+  throw new Error(`VITE_DATA_SOURCE="${source}" aún no está implementado (Fase 3). Usa "mock".`);
 }
 
 /** Único punto donde se eligen las implementaciones. Los hooks piden todo aquí. */
