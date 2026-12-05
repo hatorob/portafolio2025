@@ -15,8 +15,9 @@ Todo se escribe en español: código de negocio, mensajes, comentarios, commits 
 ## Comandos
 
 `pnpm install` · `pnpm lint` · `pnpm typecheck` · `pnpm build` · `pnpm dev` (frontend con datos mock) · `pnpm --filter web <script>`
+`pnpm gen` (compila shared y genera Prisma) · `pnpm --filter @portafolio/api test:cov` (unitarias). `test:e2e` necesita PostgreSQL: **solo en CI**, no se corre en la PC. Detalle de la API en `apps/api/README.md`.
 
-Frontend: `VITE_DATA_SOURCE` (`mock` por defecto, `graphql` desde la Fase 2) en `apps/web/.env`; ver `.env.example`.
+Frontend: `VITE_DATA_SOURCE` (`mock` por defecto, `graphql` desde la Fase 3) en `apps/web/.env`; ver `.env.example`.
 `pnpm` bloquea los scripts de instalación: las excepciones están en `allowBuilds` de `pnpm-workspace.yaml`.
 Shared, Prisma y e2e llegan con el backend (Fase 2).
 

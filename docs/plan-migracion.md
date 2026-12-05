@@ -9,8 +9,8 @@ Cada fase sigue el mismo ciclo: plan → OK del dueño → implementar → verif
 |---|---|---|
 | 0 | Preparación (rama, etiqueta, `CLAUDE.md`) | ✅ hecha (`3f33f35`) |
 | 1 | Monorepo y frontend desbloqueado | ✅ hecha (`a532a32`, `a2d0eaa`) |
-| 2 | Backend (`apps/api`) | ⏳ **siguiente** |
-| 3+ | Ver "Fases siguientes" | por definir |
+| 2 | Backend (`apps/api`) | ✅ hecha en código (`0996eec` … `f103b38`); **falta ver los e2e en verde en CI** |
+| 3+ | Ver "Fases siguientes" | ⏳ **siguiente** (por confirmar) |
 
 ## Objetivo
 
@@ -52,23 +52,40 @@ Quedó pendiente para más adelante:
 - Decidir si `core` se queda en `apps/web` o pasa a un paquete compartido.
 - Revisar el orden de las experiencias en el Home: los trabajos actuales (sin `dateEnd`) quedan al final.
 
-## Fase 2: backend ⏳ (siguiente)
+## Fase 2: backend ✅
 
-> El texto original de esta fase quedó cortado en "Script de seed". Lo que sigue es lo que sí se recibió; falta confirmar el resto antes de planear.
+Documentación de uso en [`apps/api/README.md`](../apps/api/README.md). Se hizo en ocho pasos, cada uno con su commit:
 
-- `apps/api` con módulos `auth`, `profile`, `projects`, `experiences`, `blogs`, `files` y `health` (`/api/health/ready`).
-- Prisma con migraciones versionadas, aplicadas con `prisma migrate deploy` al arrancar la API. Como no hay base local, la migración inicial se genera con `prisma migrate diff` a partir del esquema, sin conectarse a una base, y se explica cómo.
-- Variables de entorno validadas con Zod: la API no arranca si falta una obligatoria. Documentadas en `.env.example`.
-- Script de seed que crea solo el usuario admin.
-- Por confirmar con el dueño: lo que seguía después del seed (pruebas, Dockerfile, etc.).
+| Paso | Qué | Commit |
+|---|---|---|
+| 1 | `packages/shared`: esquemas Zod y tipos compartidos | `0996eec` |
+| 2 | Esqueleto de `apps/api`: entorno validado con Zod, logs, filtro de errores, health | `d389553` |
+| 3 | Prisma 7: esquema, migración inicial (generada sin base), seed del admin, `health/ready` con base | `4d31c38` |
+| 4 | Auth: login, refresh rotatorio en cookie httpOnly, logout, guards con acceso cerrado por defecto | `698cdcf` |
+| 5 | GraphQL: CRUD de perfil, proyectos, experiencias y blogs | `2d4b11f` |
+| 6 | Archivos: subida (solo ADMIN), lectura pública, borrado | `34f10be` |
+| 7 | Pruebas e2e contra PostgreSQL y workflow de CI | `f103b38` |
+| 8 | Documentación: `.env.example`, README de la API, este plan | este commit |
 
-Verificación prevista sin Docker: `pnpm install`, `lint`, `typecheck`, pruebas unitarias y `build`. Las e2e quedan para CI.
+### Pendiente de verificar (lo único que Fase 2 no pudo comprobar en la PC)
+
+- **Los e2e nunca se han ejecutado**: necesitan PostgreSQL y en la PC no se levantan bases. Se escribieron sin correrlos; el primer CI puede pedir ajustes menores. Hasta verlos en verde, tampoco está validado el SQL de la migración inicial (`prisma migrate deploy`) contra un Postgres real.
+- La versión de `pnpm/action-setup@v4` con `packageManager: pnpm@12` y las acciones de GitHub fijadas por versión mayor (no por hash).
+
+### Deuda conocida (detalle en el README de la API)
+
+- Contadores de intentos de login/refresh en memoria (una sola instancia de la API).
+- `trust proxy = 1`: revisar al poner el túnel delante de Caddy.
+- Sin límite de peticiones por minuto en GraphQL ni en la subida de archivos: ponerlo en Caddy o en el túnel.
+- Archivos huérfanos y referencias rotas al borrar; refresh tokens vencidos sin purgar.
+- Dos `overrides` en `pnpm-workspace.yaml` (`@graphql-tools/utils`, `effect`) por vulnerabilidades altas transitivas: quitarlos cuando Apollo y Prisma las corrijan.
+- El texto original de esta fase se cortó en "Script de seed". No se recibió lo que venía después; si había algo más (p. ej. Dockerfile), está en las fases siguientes o falta.
 
 ## Fases siguientes (propuesta, por confirmar)
 
 Estas fases no están definidas por el dueño; son un borrador según el contexto inicial.
 
-- **Fase 3: frontend real.** Adaptador GraphQL en `core/infraestructure`, auth con JWT en memoria (con renovación de sesión) y subida de imágenes contra la API. `VITE_DATA_SOURCE=graphql`.
+- **Fase 3: frontend real.** Adaptador GraphQL en `core/infraestructure`, auth con JWT en memoria (con renovación de sesión) y subida de imágenes contra la API. `VITE_DATA_SOURCE=graphql`. Puntos del contrato de la API que el adaptador debe respetar: las imágenes son claves (la URL se arma con `/api/files/<clave>`), las fechas de experiencias son `AAAA-MM-DD`, el refresh token viaja en cookie `Secure` (en desarrollo local sobre http hará falta el mismo origen o un proxy de Vite), y el ADMIN ve borradores mientras el público solo lo publicado. Decidir también dónde vive `core` (hoy en `apps/web`).
 - **Fase 4: contenedores y CI.** Imágenes de `web` y `api`, `docker-compose.server.yml` en la red `proxy`, health checks, GitHub Actions con servicio postgres para las e2e y publicación de imágenes en GHCR. Los Dockerfile se escriben sin construirlos en la PC.
 - **Fase 5: despliegue.** Runner self-hosted que llama a un script fijo del servidor, creación del admin con el seed, carga del contenido real y, después, el túnel público.
 - **Cierre:** borrar `amplify/`, actualizar el README y retirar el soporte mock del arranque de producción.
