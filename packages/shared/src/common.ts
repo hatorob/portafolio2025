@@ -14,7 +14,7 @@ export const skillsSchema = z.array(z.string().trim().min(1).max(50)).max(30);
 export const httpUrlSchema = z.url({ protocol: /^https?$/ }).max(2000);
 
 /** Carpetas del volumen de archivos (STORAGE_DIR). */
-export const UPLOAD_FOLDERS = ['projects', 'profiles', 'blogs'] as const;
+export const UPLOAD_FOLDERS = ['projects', 'profiles', 'blogs', 'site'] as const;
 export type UploadFolder = (typeof UPLOAD_FOLDERS)[number];
 
 /** Extensiones que la API guarda (según el tipo real del archivo, nunca el nombre que manda el usuario). */
