@@ -72,6 +72,8 @@ jobs:
       - run: pnpm gen
       # Crea la base, aplica las migraciones (prisma migrate deploy) y corre las pruebas.
       - run: pnpm --filter @portafolio/api test:e2e
+      # La migración de datos de habilidades, sobre una base con perfiles reales (los e2e solo ven una base vacía).
+      - run: scripts/probar-migracion-habilidades.sh
 
   humo:
     name: Prueba de humo de las imágenes

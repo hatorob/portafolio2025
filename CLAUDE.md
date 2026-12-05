@@ -27,6 +27,7 @@ Despliegue: `docker-compose.server.yml` (db, api y web detrás de Caddy) con las
 - Mover archivos con `git mv`; nunca borrar y recrear (se pierde el historial).
 - Commits pequeños, en español, con prefijo (`feat:`, `fix:`, `chore:`).
 - No subir etiquetas ni ramas (`git push`) sin que se pida. Nunca `git push` a `main` y no crear ramas sin autorización explícita; el merge lo hace el dueño.
+- Las ramas de trabajo salen de `develop` y se crean con `git checkout --no-track -b <rama> develop` (sin upstream: un push accidental no cae en `develop` ni en `main`).
 - Cada merge a `main` se despliega solo a producción: `main` siempre desplegable y migraciones compatibles con la versión que está corriendo.
 
 ## Arquitectura

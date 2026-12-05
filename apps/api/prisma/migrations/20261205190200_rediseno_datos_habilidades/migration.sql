@@ -18,7 +18,7 @@ BEGIN
     ) AS v(name, ord, items);
 
     INSERT INTO "skill_group" ("id", "name", "order", "items", "updated_at")
-    SELECT gen_random_uuid(), 'Otras', 4, array_agg(x.skill ORDER BY x.skill), CURRENT_TIMESTAMP
+    SELECT gen_random_uuid(), 'Otras', 4, array_agg(x.skill ORDER BY lower(x.skill)), CURRENT_TIMESTAMP
     FROM (
         SELECT DISTINCT ON (lower(regexp_replace(s, '[^[:alnum:]]', '', 'g'))) s AS skill
         FROM "profile" p, unnest(p."skills") AS s

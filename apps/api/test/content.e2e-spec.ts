@@ -206,6 +206,90 @@ describe('contenido por GraphQL (e2e)', () => {
     });
   });
 
+  describe('sitio (SiteContent)', () => {
+    const read = `{ siteContent { id heroKicker accent stats { value } sections { contact { navLabel titleHighlight } } } }`;
+
+    it('lectura pública con los textos iniciales que carga la migración', async () => {
+      const site = (await anon(read)).data?.siteContent;
+      expect(site).toMatchObject({ id: 1, accent: '#2DD4F0', sections: { contact: { navLabel: 'Hablemos', titleHighlight: 'Hablemos.' } } });
+      expect(site.stats).toHaveLength(4);
+    });
+
+    it('sin sesión no se puede editar; no existe crear ni borrar', async () => {
+      expect(firstError(await anon(`mutation { updateSiteContent(input: { heroKicker: "x" }) { id } }`))?.extensions.code).toBe('UNAUTHORIZED');
+      expect(firstError(await admin(`mutation { createSiteContent(input: {}) { id } }`))?.extensions.code).toBe('GRAPHQL_VALIDATION_FAILED');
+      expect(firstError(await admin(`mutation { deleteSiteContent { id } }`))?.extensions.code).toBe('GRAPHQL_VALIDATION_FAILED');
+    });
+
+    it('el ADMIN edita parcialmente: lo que no envía no cambia; las cifras se reemplazan completas', async () => {
+      const edit = await admin(`mutation ($input: UpdateSiteContentInput!) { updateSiteContent(input: $input) { heroKicker accent stats { value } } }`, {
+        input: { heroKicker: 'Nuevo kicker', accent: '#8B7CF6', stats: [{ value: '1', label: 'uno' }] },
+      });
+      expect(edit.data?.updateSiteContent).toEqual({ heroKicker: 'Nuevo kicker', accent: '#8B7CF6', stats: [{ value: '1' }] });
+      expect((await anon(`{ siteContent { heroAvailable } }`)).data?.siteContent.heroAvailable).toBe(true);
+      // Se devuelve a su valor inicial para no afectar a otros archivos de prueba.
+      await admin(`mutation { updateSiteContent(input: { heroKicker: "// Ingeniero de software · Full Stack", accent: "#2DD4F0", stats: [{ value: "6+", label: "a" }, { value: "3", label: "b" }, { value: "9", label: "c" }, { value: "PHP", label: "d" }] }) { id } }`);
+    });
+
+    it('rechaza más de 4 cifras, un acento fuera de la lista y una imagen de otra carpeta', async () => {
+      const bad = (input: object) => admin(`mutation ($input: UpdateSiteContentInput!) { updateSiteContent(input: $input) { id } }`, { input });
+      const cinco = Array.from({ length: 5 }, () => ({ value: '1', label: 'x' }));
+      expect(firstError(await bad({ stats: cinco }))?.extensions.code).toBe('VALIDATION_ERROR');
+      expect(firstError(await bad({ accent: '#FF00FF' }))?.extensions.code).toBe('VALIDATION_ERROR');
+      expect(firstError(await bad({ ogImageKey: 'projects/123e4567-e89b-42d3-a456-426614174000.png' }))?.extensions.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('la base impide una segunda fila (CHECK id = 1)', async () => {
+      await expect(
+        t.prisma.$executeRawUnsafe(`INSERT INTO "site_content" (id, hero_kicker, hero_available, hero_availability_label, hero_headline, hero_headline_highlight, hero_intro, hero_primary_cta_label, hero_secondary_cta_label, terminal_command, stats, sections, footer_text, seo_title, seo_description, accent, updated_at) SELECT 2, hero_kicker, hero_available, hero_availability_label, hero_headline, hero_headline_highlight, hero_intro, hero_primary_cta_label, hero_secondary_cta_label, terminal_command, stats, sections, footer_text, seo_title, seo_description, accent, updated_at FROM "site_content"`),
+      ).rejects.toThrow();
+    });
+  });
+
+  describe('grupos de habilidades', () => {
+    it('lectura pública, ordenada: los cuatro grupos iniciales de la migración', async () => {
+      const groups = rows<{ name: string }>(await anon(`{ skillGroups { name order } }`), 'skillGroups');
+      expect(groups.map((g) => g.name)).toEqual(['Backend', 'Frontend', 'Cloud e infraestructura', 'Datos y flujo de trabajo']);
+    });
+
+    it('sin sesión no se puede crear, editar ni borrar', async () => {
+      for (const query of [
+        `mutation { createSkillGroup(input: { name: "x" }) { id } }`,
+        `mutation { updateSkillGroup(id: "${UNKNOWN_ID}", input: { name: "x" }) { id } }`,
+        `mutation { deleteSkillGroup(id: "${UNKNOWN_ID}") { id } }`,
+      ]) {
+        expect(firstError(await anon(query))?.extensions.code).toBe('UNAUTHORIZED');
+      }
+    });
+
+    it('el ADMIN crea, reordena y borra; valida el nombre', async () => {
+      const created = await admin(`mutation ($input: CreateSkillGroupInput!) { createSkillGroup(input: $input) { id name order items } }`, { input: { name: 'Prueba', order: 99, items: ['Uno'] } });
+      const id = created.data?.createSkillGroup.id as string;
+      expect(created.data?.createSkillGroup).toMatchObject({ name: 'Prueba', order: 99, items: ['Uno'] });
+
+      const moved = await admin(`mutation ($id: ID!) { updateSkillGroup(id: $id, input: { order: 0 }) { name order items } }`, { id });
+      expect(moved.data?.updateSkillGroup).toEqual({ name: 'Prueba', order: 0, items: ['Uno'] });
+
+      expect(firstError(await admin(`mutation { createSkillGroup(input: { name: "" }) { id } }`))?.extensions.code).toBe('VALIDATION_ERROR');
+      expect((await admin(`mutation ($id: ID!) { deleteSkillGroup(id: $id) { id } }`, { id })).errors).toBeUndefined();
+      expect(rows(await anon(`{ skillGroups { id } }`), 'skillGroups')).toHaveLength(4);
+    });
+  });
+
+  describe('impacto del proyecto', () => {
+    it('impact se guarda, se lee y se borra con null; rechaza más de 200 caracteres', async () => {
+      const created = await admin(`mutation ($input: CreateProjectInput!) { createProject(input: $input) { id impact } }`, {
+        input: { title: 'Con impacto', slug: 'con-impacto', shortDescription: 'x', impact: '-40 % en tiempo de respuesta', published: true },
+      });
+      const id = created.data?.createProject.id as string;
+      expect(created.data?.createProject.impact).toBe('-40 % en tiempo de respuesta');
+      expect((await anon(`{ project(id: "${id}") { impact } }`)).data?.project.impact).toBe('-40 % en tiempo de respuesta');
+      expect((await admin(`mutation ($id: ID!) { updateProject(id: $id, input: { impact: null }) { impact } }`, { id })).data?.updateProject.impact).toBeNull();
+      expect(firstError(await admin(`mutation ($id: ID!) { updateProject(id: $id, input: { impact: "${'x'.repeat(201)}" }) { id } }`, { id }))?.extensions.code).toBe('VALIDATION_ERROR');
+      await admin(`mutation ($id: ID!) { deleteProject(id: $id) { id } }`, { id });
+    });
+  });
+
   it('una consulta con más de 10 campos en la raíz se rechaza', async () => {
     const fields = Array.from({ length: 11 }, (_, i) => `f${i}: profiles { id }`).join(' ');
     expect(firstError(await anon(`{ ${fields} }`))?.extensions.code).toBe('GRAPHQL_VALIDATION_FAILED');
