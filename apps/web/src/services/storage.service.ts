@@ -7,4 +7,12 @@ export const storageService = {
   uploadBlogImage: (file: File) => container.storage.upload("blogs", file),
   getFileUrl: (path: string) => container.storage.getUrl(path),
   removeFile: (path: string) => container.storage.remove(path),
+  /** Limpieza de archivos que ya no se usan: si falla, el usuario no puede hacer nada, así que no debe bloquear ni romper el guardado. */
+  removeFileQuietly: async (path: string) => {
+    try {
+      await container.storage.remove(path);
+    } catch (error) {
+      console.warn("No se pudo borrar el archivo", path, error);
+    }
+  },
 };

@@ -5,7 +5,10 @@ export const useStorageUrl = (path?: string | null) => {
   const [url, setUrl] = useState("");
 
   useEffect(() => {
-    if (!path) return;
+    if (!path) {
+      setUrl("");
+      return;
+    }
 
     const loadUrl = async () => {
       try {

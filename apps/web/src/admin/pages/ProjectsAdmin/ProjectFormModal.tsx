@@ -1,5 +1,6 @@
 import type { Project, CreateInput } from "../../../../core/domain/entities";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { FormError } from "../../components/FormError";
 import { useForm } from "react-hook-form";
 import { useCreateProject } from "../../../hooks/projects/useCreateProject";
 import { useUpdateProject } from "../../../hooks/projects/useUpdateProject";
@@ -35,9 +36,11 @@ export const ProjectFormModal = ({ isOpen, selectedProject, onClose }: Props) =>
   const { mutate: deleteProject, isPending: isDeleting } = useDeleteProject();
 
   const { register, handleSubmit, reset } = useForm<ProjectForm>();
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    setError(null);
 
     reset({
       title: selectedProject?.title ?? "",
@@ -81,11 +84,13 @@ export const ProjectFormModal = ({ isOpen, selectedProject, onClose }: Props) =>
       slug: data.slug,
       shortDescription: data.shortDescription,
       imageKey,
-      demoUrl: data.demoUrl || undefined,
-      repoUrl: data.repoUrl || undefined,
+      // null (no undefined): al editar, vaciar el campo debe borrarlo.
+      demoUrl: data.demoUrl || null,
+      repoUrl: data.repoUrl || null,
       skills: normalizeArray(data.skills),
       type: data.type ?? "PROFESSIONAL",
-      priority: data.priority ?? 0,
+      // Un campo numérico vacío llega como NaN.
+      priority: Number.isFinite(data.priority) ? (data.priority as number) : 0,
       featured: !!data.featured,
       published: !!data.published,
       adminEmail: data.adminEmail || "",
@@ -101,11 +106,25 @@ export const ProjectFormModal = ({ isOpen, selectedProject, onClose }: Props) =>
       payload,
       newImageUploaded: !!file,
       oldImageKey: selectedProject?.imageKey || "",
+      uploadedKeys: file ? [imageKey] : [],
     };
   };
 
   const onSubmit = async (data: ProjectForm) => {
-    const { payload, newImageUploaded, oldImageKey } = await buildPayload(data);
+    setError(null);
+    let built: Awaited<ReturnType<typeof buildPayload>>;
+    try {
+      built = await buildPayload(data);
+    } catch (e) {
+      setError(e);
+      return;
+    }
+    const { payload, newImageUploaded, oldImageKey, uploadedKeys } = built;
+    // Si no se pudo guardar, lo recién subido quedaría huérfano en el servidor.
+    const onError = (e: unknown) => {
+      setError(e);
+      uploadedKeys.forEach((key) => void storageService.removeFileQuietly(key));
+    };
 
     if (selectedProject) {
       updateProject(
@@ -114,9 +133,10 @@ export const ProjectFormModal = ({ isOpen, selectedProject, onClose }: Props) =>
           payload,
         },
         {
+          onError,
           onSuccess: async () => {
             if (newImageUploaded && oldImageKey) {
-              await storageService.removeFile(oldImageKey);
+              await storageService.removeFileQuietly(oldImageKey);
             }
 
             onClose();
@@ -129,6 +149,7 @@ export const ProjectFormModal = ({ isOpen, selectedProject, onClose }: Props) =>
 
     createProject(payload, {
       onSuccess: onClose,
+      onError,
     });
   };
 
@@ -136,9 +157,10 @@ export const ProjectFormModal = ({ isOpen, selectedProject, onClose }: Props) =>
     if (!selectedProject) return;
 
     deleteProject(selectedProject.id, {
+      onError: setError,
       onSuccess: async () => {
         if (selectedProject.imageKey) {
-          await storageService.removeFile(selectedProject.imageKey);
+          await storageService.removeFileQuietly(selectedProject.imageKey);
         }
 
         onClose();
@@ -256,6 +278,8 @@ export const ProjectFormModal = ({ isOpen, selectedProject, onClose }: Props) =>
                 <small>Imagen actual: {selectedProject.imageKey}</small>
               )}
             </div>
+
+            <FormError error={error} />
 
             <div style={{ marginTop: "16px", display: "flex", gap: "8px" }}>
               <button type="submit" disabled={isCreating || isUpdating}>

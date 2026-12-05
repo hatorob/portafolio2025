@@ -18,7 +18,7 @@ export const CardBlog = ( { blog, index, isHome }: Props ) => {
 
     return (
         <div className={(isHome) ? `card-blog_${index}` : "card-blog"}>
-            <img src={`${imageUrl}`} alt="imagen blog" width={300} height={300} loading='lazy' />
+            {imageUrl && <img src={imageUrl} alt="imagen blog" width={300} height={300} loading='lazy' />}
             <div className='card_blog_info'>
                 <h4 className='txt-green'>{title}</h4>
                 <p>{shortDescription}</p>

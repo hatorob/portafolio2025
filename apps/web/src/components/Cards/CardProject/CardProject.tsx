@@ -21,7 +21,7 @@ export const CardProject = ({project, index, isHome}: Props) => {
         <div className={(isHome) ? `card-project ${index % 2 === 0 ? "left" : "right"}` : "card-project-grid"}>
             <div className="card-project-container-img">
                 <a href={demoUrl ?? undefined} target="_blank">
-                    <img className="card-project-img" src={`${imageUrl}`} alt="imagen portada proyecto" loading='lazy' />
+                    {imageUrl && <img className="card-project-img" src={imageUrl} alt="imagen portada proyecto" loading='lazy' />}
                 </a>
             </div>
             <div className="card-project-container-desc">

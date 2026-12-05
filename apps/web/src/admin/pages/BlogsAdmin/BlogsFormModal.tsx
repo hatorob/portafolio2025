@@ -1,5 +1,6 @@
 import type { Blog, CreateInput } from "../../../../core/domain/entities";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { FormError } from "../../components/FormError";
 import { useForm } from "react-hook-form";
 import { useCreateBlog } from "../../../hooks/blogs/useCreateBlog";
 import { useUpdateBlog } from "../../../hooks/blogs/useUpdateBlog";
@@ -30,9 +31,11 @@ export const BlogFormsModal = ({ isOpen, selectedBlog, onClose }: Props) => {
   const { mutate: deleteBlog, isPending: isDeleting } = useDeleteBlog();
 
   const { register, handleSubmit, reset } = useForm<BlogForm>();
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    setError(null);
 
     reset({
       title: selectedBlog?.title ?? "",
@@ -86,11 +89,25 @@ export const BlogFormsModal = ({ isOpen, selectedBlog, onClose }: Props) => {
       payload,
       newImageUploaded: !!file,
       oldImageKey: selectedBlog?.coverImageKey || "",
+      uploadedKeys: file ? [coverImageKey] : [],
     };
   };
 
   const onSubmit = async (data: BlogForm) => {
-    const { payload, newImageUploaded, oldImageKey } = await buildPayload(data);
+    setError(null);
+    let built: Awaited<ReturnType<typeof buildPayload>>;
+    try {
+      built = await buildPayload(data);
+    } catch (e) {
+      setError(e);
+      return;
+    }
+    const { payload, newImageUploaded, oldImageKey, uploadedKeys } = built;
+    // Si no se pudo guardar, lo recién subido quedaría huérfano en el servidor.
+    const onError = (e: unknown) => {
+      setError(e);
+      uploadedKeys.forEach((key) => void storageService.removeFileQuietly(key));
+    };
 
     if (selectedBlog) {
       updateBlog(
@@ -99,9 +116,10 @@ export const BlogFormsModal = ({ isOpen, selectedBlog, onClose }: Props) => {
           payload,
         },
         {
+          onError,
           onSuccess: async () => {
             if (newImageUploaded && oldImageKey) {
-              await storageService.removeFile(oldImageKey);
+              await storageService.removeFileQuietly(oldImageKey);
             }
 
             onClose();
@@ -114,6 +132,7 @@ export const BlogFormsModal = ({ isOpen, selectedBlog, onClose }: Props) => {
 
     createBlog(payload, {
       onSuccess: onClose,
+      onError,
     });
   };
 
@@ -121,9 +140,10 @@ export const BlogFormsModal = ({ isOpen, selectedBlog, onClose }: Props) => {
     if (!selectedBlog) return;
 
     deleteBlog(selectedBlog.id, {
+      onError: setError,
       onSuccess: async () => {
         if (selectedBlog.coverImageKey) {
-          await storageService.removeFile(selectedBlog.coverImageKey);
+          await storageService.removeFileQuietly(selectedBlog.coverImageKey);
         }
 
         onClose();
@@ -208,6 +228,8 @@ export const BlogFormsModal = ({ isOpen, selectedBlog, onClose }: Props) => {
                 <small>Imagen actual: {selectedBlog.coverImageKey}</small>
               )}
             </div>
+
+            <FormError error={error} />
 
             <div style={{ marginTop: "16px", display: "flex", gap: "8px" }}>
               <button type="submit" disabled={isCreating || isUpdating}>

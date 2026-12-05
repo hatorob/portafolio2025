@@ -1,5 +1,6 @@
 import type { Profile } from "../../../../core/domain/entities";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { FormError } from "../../components/FormError";
 import { useForm } from "react-hook-form";
 import { useCreateProfile } from "../../../hooks/profiles/useCreateProfile";
 import { useUpdateProfile } from "../../../hooks/profiles/useUpdateProfile";
@@ -39,9 +40,11 @@ export const ProfileFormModal = ({
   const { mutate: deleteProfile, isPending: isDeleting } = useDeleteProfile();
 
   const { register, handleSubmit, reset } = useForm<ProfileForm>();
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    setError(null);
 
     reset({
       fullName: selectedProfile?.fullName ?? "",
@@ -108,11 +111,27 @@ export const ProfileFormModal = ({
       payload,
       newImageUploaded: !!file,
       oldImageKey: selectedProfile?.avatarKey || "",
+      newCvUploaded: !!cvFile,
+      oldCvKey: selectedProfile?.cv || "",
+      uploadedKeys: [...(file ? [avatarKey] : []), ...(cvFile ? [cvKey] : [])],
     };
   };
 
   const onSubmit = async (data: ProfileForm) => {
-    const { payload, newImageUploaded, oldImageKey } = await buildPayload(data);
+    setError(null);
+    let built: Awaited<ReturnType<typeof buildPayload>>;
+    try {
+      built = await buildPayload(data);
+    } catch (e) {
+      setError(e);
+      return;
+    }
+    const { payload, newImageUploaded, oldImageKey, uploadedKeys, newCvUploaded, oldCvKey } = built;
+    // Si no se pudo guardar, lo recién subido quedaría huérfano en el servidor.
+    const onError = (e: unknown) => {
+      setError(e);
+      uploadedKeys.forEach((key) => void storageService.removeFileQuietly(key));
+    };
 
     if (selectedProfile) {
       updateProfile(
@@ -121,9 +140,13 @@ export const ProfileFormModal = ({
           payload,
         },
         {
+          onError,
           onSuccess: async () => {
             if (newImageUploaded && oldImageKey) {
-              await storageService.removeFile(oldImageKey);
+              await storageService.removeFileQuietly(oldImageKey);
+            }
+            if (newCvUploaded && oldCvKey) {
+              await storageService.removeFileQuietly(oldCvKey);
             }
 
             onClose();
@@ -136,6 +159,7 @@ export const ProfileFormModal = ({
 
     createProfile(payload, {
       onSuccess: onClose,
+      onError,
     });
   };
 
@@ -143,9 +167,13 @@ export const ProfileFormModal = ({
     if (!selectedProfile) return;
 
     deleteProfile(selectedProfile.id, {
+      onError: setError,
       onSuccess: async () => {
         if (selectedProfile.avatarKey) {
-          await storageService.removeFile(selectedProfile.avatarKey);
+          await storageService.removeFileQuietly(selectedProfile.avatarKey);
+        }
+        if (selectedProfile.cv) {
+          await storageService.removeFileQuietly(selectedProfile.cv);
         }
 
         onClose();
@@ -262,7 +290,9 @@ export const ProfileFormModal = ({
 
 
 
-                <div style={{ marginTop: "16px", display: "flex", gap: "8px" }}>
+                <FormError error={error} />
+
+            <div style={{ marginTop: "16px", display: "flex", gap: "8px" }}>
                     <button type="submit" disabled={isCreating || isUpdating}>
                     {selectedProfile
                         ? isUpdating

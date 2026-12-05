@@ -51,23 +51,26 @@ export const Home = () => {
 
   const { data: perfil } = useProfiles();
 
-  const imageMe = useStorageUrl(perfil && perfil[0].photo || "");
-  const cvUrl = useStorageUrl(perfil && perfil[0].cv || "");
+  // Sin perfil cargado (base vacía) la página debe verse igual, con los textos por defecto.
+  const me = perfil?.[0];
+  const imageMe = useStorageUrl(me?.photo);
+  const cvUrl = useStorageUrl(me?.cv);
 
   useEffect(() => {
     if(perfil != undefined) {
       setProfile({
         cv: cvUrl,
-        mediaSocial: perfil[0]?.mediaSocial ?? undefined,
+        mediaSocial: me?.mediaSocial ?? undefined,
       });
     }
-  }, [perfil,cvUrl,setProfile])
+  }, [perfil, me, cvUrl, setProfile])
   
 
 
   const { data: experiences, isLoading: isLoadingExperiences, refetch: refectExperiences } = useExperiences({
+    // Por inicio y no por fin: un trabajo actual no tiene fecha de fin y la base manda los nulos al final.
     orderBy: {
-      field: "dateEnd",
+      field: "dateInit",
       direction: "desc"
     }
   });
@@ -115,22 +118,22 @@ export const Home = () => {
             <p>Yo soy, 
               <br /> 
               <span className='txt-green'>
-                { perfil && perfil[0].fullName ||"Alejandro Toro"}
+                { me?.fullName || "Alejandro Toro"}
               </span>
               <br /> 
               <span className='txt-blue'>
-                { perfil && perfil[0].role ||"Desarrollador Web Full Stack e ingeniero de telecomunicaciones"}
+                { me?.role || "Desarrollador Web Full Stack e ingeniero de telecomunicaciones"}
               </span>
             </p>
           </div>
-          <img className="img-me" src={imageMe} alt="imagen desarrollador" width={400} height={400} loading='lazy' />
+          {imageMe && <img className="img-me" src={imageMe} alt="imagen desarrollador" width={400} height={400} loading='lazy' />}
           <div className='info-desc-two'>
             <p>Apasionado por el mundo IT, con más de <span className='txt-blue'>4 años de experiencia</span> laboral entre <span className='txt-green'>ingeniero y desarrollador.</span></p>
           </div>
         </div>
         <div className="section">
           <h3>HABILIDADES <span className='txt-green'>FRONTEND</span> - <span className='txt-blue'>BACKEND</span> </h3>
-          <Skills skills={perfil && perfil[0].skills  || []}/>
+          <Skills skills={me?.skills ?? []}/>
         </div>
         <div className="section" ref={sectionExperiences}>
           <h3 className='txt-green'>EXPERIENCIA LABORAL</h3>

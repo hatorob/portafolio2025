@@ -59,6 +59,7 @@ export const Projects = () => {
               <option value="ACADEMIC">Académico</option>
             </select>
           </div>
+            {!isLoadingProjectsProfessional && projects?.length === 0 && <p>No hay proyectos que mostrar todavía.</p>}
             <div className="projects-grid">
               {
                 (isLoadingProjectsProfessional)

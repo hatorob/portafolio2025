@@ -4,8 +4,9 @@ import './index.css'
 import App from './App.tsx'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { container } from '../core/infraestructure/container'
+import { shouldRetryQuery } from './queryRetry'
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetryQuery } } });
 
 // Lo que se cargó con otros permisos no debe sobrevivir a un cambio de sesión: al cerrar sesión, los borradores
 // que vio el administrador no pueden quedar en la caché de la parte pública (ni al revés).

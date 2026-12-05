@@ -54,6 +54,7 @@ export const Blogs = () => {
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
+        {!isLoadingBlogs && blogs?.length === 0 && <p>No hay blogs que mostrar todavía.</p>}
         <div className="blogs-grid">
           {
             (isLoadingBlogs)

@@ -1,5 +1,6 @@
 import type { Experience, CreateInput } from "../../../../core/domain/entities";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { FormError } from "../../components/FormError";
 import { useForm } from "react-hook-form";
 import { useCreateExperience } from "../../../hooks/experiences/useCreateExperience";
 import { useUpdateExperience } from "../../../hooks/experiences/useUpdateExperience";
@@ -36,9 +37,11 @@ export const ExperienceFormModal = ({
     useDeleteExperience();
 
   const { register, handleSubmit, reset } = useForm<ExperienceForm>();
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    setError(null);
 
     reset({
       company: selectedExperience?.company ?? "",
@@ -63,6 +66,7 @@ export const ExperienceFormModal = ({
   };
 
   const onSubmit = (data: ExperienceForm) => {
+    setError(null);
     const payload: CreateInput<Experience> = {
       company: data.company,
       companyDescription: data.companyDescription || "",
@@ -74,9 +78,8 @@ export const ExperienceFormModal = ({
       current: !!data.current,
     };
 
-    if (!data.current && data.dateEnd) {
-      payload.dateEnd = data.dateEnd;
-    }
+    // null (no omitirlo): al marcar "actual" o vaciar la fecha, la de fin guardada debe borrarse.
+    payload.dateEnd = !data.current && data.dateEnd ? data.dateEnd : null;
 
     if (selectedExperience) {
       updateExperience(
@@ -86,6 +89,7 @@ export const ExperienceFormModal = ({
         },
         {
           onSuccess: onClose,
+          onError: setError,
         }
       );
 
@@ -94,6 +98,7 @@ export const ExperienceFormModal = ({
 
     createExperience(payload, {
       onSuccess: onClose,
+      onError: setError,
     });
   };
 
@@ -102,6 +107,7 @@ export const ExperienceFormModal = ({
 
     deleteExperience(selectedExperience.id, {
       onSuccess: onClose,
+      onError: setError,
     });
   };
 
@@ -182,6 +188,8 @@ export const ExperienceFormModal = ({
                 <textarea {...register("companyDescription")} rows={6} cols={60}/>
               </div>
             </div>
+            <FormError error={error} />
+
             <div style={{ marginTop: "16px", display: "flex", gap: "8px" }}>
               <button type="submit" disabled={isCreating || isUpdating}>
                 {selectedExperience
