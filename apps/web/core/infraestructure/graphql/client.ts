@@ -37,18 +37,5 @@ export function createGraphqlClient(options: { session: SessionManager; fetcher?
     return payload.data as T;
   }
 
-  return async <T>(query: string, variables?: Record<string, unknown>) => {
-    const token = session.accessToken;
-    try {
-      return await send<T>(query, variables, token);
-    } catch (error) {
-      // Sin token no hay nada que renovar: es una petición anónima que la API rechazó.
-      if (!(error instanceof ApiError) || error.code !== "UNAUTHORIZED" || !token) throw error;
-      // El access token dura 15 minutos. Se renueva y se reintenta UNA vez (la mutación no llegó a ejecutarse: falló en el guard).
-      // Si otra petición ya lo renovó mientras tanto, no se vuelve a rotar la cookie.
-      if (session.accessToken === token) await session.refresh();
-      // Si la sesión ya no existe, el reintento va sin token: las lecturas públicas funcionan y las escrituras vuelven a fallar con UNAUTHORIZED.
-      return send<T>(query, variables, session.accessToken);
-    }
-  };
+  return <T>(query: string, variables?: Record<string, unknown>) => session.withSession((token) => send<T>(query, variables, token));
 }

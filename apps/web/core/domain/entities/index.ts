@@ -69,7 +69,9 @@ export interface Profile extends Timestamps {
 }
 
 export interface AuthUser {
+  id: string;
   email: string;
+  role: "ADMIN";
 }
 
 // Lo que se envía al crear o editar: sin campos que pone el servidor.

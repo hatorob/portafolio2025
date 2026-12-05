@@ -1,3 +1,4 @@
+import { ApiError } from "../../domain/errors";
 import { restError, safeFetch, type Fetcher } from "./http";
 
 export interface SessionUser {
@@ -28,6 +29,7 @@ export class SessionManager {
   private session: Session | null = null;
   private refreshing: Promise<Session | null> | null = null;
   private generation = 0;
+  private readonly listeners = new Set<() => void>();
   private readonly fetcher: Fetcher;
   private readonly locks: Locks | null;
   private readonly baseUrl: string;
@@ -48,8 +50,32 @@ export class SessionManager {
     if (!res.ok) throw await restError(res);
     const session = (await res.json()) as Session;
     this.generation++;
-    this.session = session;
+    this.setSession(session);
     return session;
+  }
+
+  /** Avisa cuando cambia QUIÉN tiene la sesión (inicio, cierre, pérdida); renovar el token del mismo usuario no avisa. */
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  }
+
+  /**
+   * Ejecuta una petición con el token actual. Si la API responde UNAUTHORIZED (el access token dura 15 minutos),
+   * renueva y reintenta UNA vez; si otra petición ya lo renovó mientras tanto, no se vuelve a rotar la cookie.
+   * Si la sesión ya no existe, el reintento va sin token: las lecturas públicas funcionan y lo que exige sesión vuelve a fallar.
+   * Solo es seguro con peticiones que fallaron antes de ejecutarse (el guard de la API rechaza antes de hacer nada).
+   */
+  async withSession<T>(send: (token: string | null) => Promise<T>): Promise<T> {
+    const token = this.accessToken;
+    try {
+      return await send(token);
+    } catch (error) {
+      // Sin token no hay nada que renovar: es una petición anónima que la API rechazó.
+      if (!(error instanceof ApiError) || error.code !== "UNAUTHORIZED" || !token) throw error;
+      if (this.accessToken === token) await this.refresh();
+      return send(this.accessToken);
+    }
   }
 
   /** Usuario de la sesión: el que ya está en memoria o, si no hay, el que resulta de renovar con la cookie. null si no hay sesión. */
@@ -75,21 +101,27 @@ export class SessionManager {
   /** Olvida la sesión en memoria (y descarta cualquier renovación en curso). */
   clear(): void {
     this.generation++;
-    this.session = null;
+    this.setSession(null);
   }
 
   private async doRefresh(): Promise<Session | null> {
     const generation = this.generation;
     const res = await this.post("/auth/refresh");
     if (res.status === 401) {
-      if (generation === this.generation) this.session = null;
+      if (generation === this.generation) this.setSession(null);
       return null;
     }
     if (!res.ok) throw await restError(res);
     const session = (await res.json()) as Session;
     if (generation !== this.generation) return null;
-    this.session = session;
+    this.setSession(session);
     return session;
+  }
+
+  private setSession(next: Session | null): void {
+    const changedUser = this.session?.user.id !== next?.user.id;
+    this.session = next;
+    if (changedUser) this.listeners.forEach((listener) => listener());
   }
 
   private post(path: string, body?: unknown): Promise<Response> {

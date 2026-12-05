@@ -4,7 +4,15 @@ import type { ExperienceRepository } from "../domain/repositories/ExperienceRepo
 import type { ProfileRepository } from "../domain/repositories/ProfileRepository";
 import type { ProjectRepository } from "../domain/repositories/ProjectRepository";
 import type { StorageService } from "../domain/services/StorageService";
+import { createGraphqlClient } from "./graphql/client";
+import { SessionManager } from "./graphql/session";
+import { AuthHttpRepository } from "./repositories/AuthHttpRepository";
 import { AuthMockRepository } from "./repositories/AuthMockRepository";
+import { BlogGraphqlRepository } from "./repositories/BlogGraphqlRepository";
+import { ExperienceGraphqlRepository } from "./repositories/ExperienceGraphqlRepository";
+import { HttpStorageService } from "./repositories/HttpStorageService";
+import { ProfileGraphqlRepository } from "./repositories/ProfileGraphqlRepository";
+import { ProjectGraphqlRepository } from "./repositories/ProjectGraphqlRepository";
 import { BlogMockRepository } from "./repositories/BlogMockRepository";
 import { ExperienceMockRepository } from "./repositories/ExperienceMockRepository";
 import { ProfileMockRepository } from "./repositories/ProfileMockRepository";
@@ -20,7 +28,8 @@ export interface Container {
   storage: StorageService;
 }
 
-const source = import.meta.env.VITE_DATA_SOURCE ?? "mock";
+// Un build de producción usa la API real salvo que se diga otra cosa; en desarrollo, datos de ejemplo.
+const source = import.meta.env.VITE_DATA_SOURCE ?? (import.meta.env.PROD ? "graphql" : "mock");
 
 function build(): Container {
   if (source === "mock") {
@@ -33,8 +42,17 @@ function build(): Container {
       storage: new MockStorageService(),
     };
   }
-  // shortcut: el adaptador GraphQL llega en la Fase 3 (la API ya existe).
-  throw new Error(`VITE_DATA_SOURCE="${source}" aún no está implementado (Fase 3). Usa "mock".`);
+  // La API y la web comparten origen (proxy de Vite en desarrollo, Caddy en el servidor): las rutas son relativas a /api.
+  const session = new SessionManager();
+  const request = createGraphqlClient({ session });
+  return {
+    projects: new ProjectGraphqlRepository(request),
+    blogs: new BlogGraphqlRepository(request),
+    experiences: new ExperienceGraphqlRepository(request),
+    profiles: new ProfileGraphqlRepository(request),
+    auth: new AuthHttpRepository(session),
+    storage: new HttpStorageService(session),
+  };
 }
 
 /** Único punto donde se eligen las implementaciones. Los hooks piden todo aquí. */

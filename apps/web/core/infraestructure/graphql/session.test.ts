@@ -116,3 +116,53 @@ describe("SessionManager: logout", () => {
     expect(manager.accessToken).toBeNull();
   });
 });
+
+describe("SessionManager: subscribe", () => {
+  const withListener = (routes: Parameters<typeof fakeFetch>[0]) => {
+    const made = make(routes);
+    let calls = 0;
+    const unsubscribe = made.manager.subscribe(() => calls++);
+    return { ...made, unsubscribe, notified: () => calls };
+  };
+
+  it("avisa al iniciar sesión y al cerrarla", async () => {
+    const { manager, notified } = withListener({ "/api/auth/login": () => json(session("T1")), "/api/auth/logout": () => new Response(null, { status: 204 }) });
+    await manager.login("a@x.com", "x");
+    expect(notified()).toBe(1);
+    await manager.logout();
+    expect(notified()).toBe(2);
+  });
+
+  it("renovar el token del mismo usuario NO avisa (no hay motivo para vaciar la caché cada 15 minutos)", async () => {
+    const { manager, notified } = withListener({ "/api/auth/login": () => json(session("T1")), [REFRESH]: () => json(session("T2")) });
+    await manager.login("a@x.com", "x");
+    await manager.refresh();
+    expect(manager.accessToken).toBe("T2");
+    expect(notified()).toBe(1);
+  });
+
+  it("avisa al recuperar la sesión con la cookie y al perderla (refresh 401)", async () => {
+    const restored = withListener({ [REFRESH]: () => json(session("T2")) });
+    await restored.manager.current();
+    expect(restored.notified()).toBe(1);
+
+    const lost = withListener({ "/api/auth/login": () => json(session("T1")), [REFRESH]: () => restFailure(401, "UNAUTHORIZED", "Sesión no válida") });
+    await lost.manager.login("a@x.com", "x");
+    await lost.manager.refresh();
+    expect(lost.notified()).toBe(2);
+  });
+
+  it("no avisa si no había sesión y sigue sin haberla", async () => {
+    const { manager, notified } = withListener({ [REFRESH]: () => restFailure(401, "UNAUTHORIZED", "Sesión no válida") });
+    await manager.current();
+    manager.clear();
+    expect(notified()).toBe(0);
+  });
+
+  it("la función devuelta deja de escuchar", async () => {
+    const { manager, unsubscribe, notified } = withListener({ "/api/auth/login": () => json(session("T1")) });
+    unsubscribe();
+    await manager.login("a@x.com", "x");
+    expect(notified()).toBe(0);
+  });
+});
