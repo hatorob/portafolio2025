@@ -1,10 +1,10 @@
-import { cloneElement, useId } from 'react'
+import { cloneElement, forwardRef, useId } from 'react'
 import type { InputHTMLAttributes, ReactElement, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import './Field.scss'
 
 type ControlProps = { id?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean; required?: boolean }
 
-/** Etiqueta + control + ayuda + error, asociados por id/aria-describedby. El control es un Input, Textarea o Select. */
+/** Etiqueta + control + ayuda + error, asociados por id/aria-describedby. El control es un Input, Textarea, Select o un campo propio. */
 export function Field({ etiqueta, ayuda, error, requerido, children }: {
   etiqueta: string; ayuda?: string; error?: string; requerido?: boolean; children: ReactElement<ControlProps>
 }) {
@@ -22,6 +22,15 @@ export function Field({ etiqueta, ayuda, error, requerido, children }: {
   )
 }
 
-export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className="ui-control" />
-export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea rows={4} {...p} className="ui-control" />
-export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className="ui-control" />
+// forwardRef: así react-hook-form (`register`) puede leer el valor.
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>((p, ref) => <input ref={ref} {...p} className="ui-control" />)
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>((p, ref) => <textarea ref={ref} rows={4} {...p} className="ui-control" />)
+export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>((p, ref) => <select ref={ref} {...p} className="ui-control" />)
+
+/** Casilla con su texto. No lleva `Field`: la etiqueta es la propia casilla. */
+export const Check = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { etiqueta: string }>(({ etiqueta, ...p }, ref) => (
+  <label className="ui-check">
+    <input ref={ref} type="checkbox" {...p} />
+    <span>{etiqueta}</span>
+  </label>
+))

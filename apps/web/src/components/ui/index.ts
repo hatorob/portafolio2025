@@ -1,7 +1,7 @@
 export { Button } from './Button'
 export { Card } from './Card'
 export { Chip } from './Chip'
-export { Field, Input, Select, Textarea } from './Field'
+export { Check, Field, Input, Select, Textarea } from './Field'
 export { Modal } from './Modal'
 export { Pill } from './Pill'
 export { Section } from './Section'
