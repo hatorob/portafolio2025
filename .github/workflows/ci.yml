@@ -148,6 +148,7 @@ jobs:
       group: desplegar-portafolio
       cancel-in-progress: false   # un despliegue en curso nunca se corta a medias
     steps:
-      # Sin checkout: en el servidor no se ejecuta código del repo, solo el script fijo que instaló root.
+      # Sin checkout ni token: el job no ejecuta código del repo. El script fijo que instaló root actualiza el clon del servidor
+      # (git fetch + merge --ff-only) y descarga las imágenes, que son públicas.
       - name: Desplegar ${{ github.sha }}
         run: sudo /usr/local/bin/desplegar-portafolio "$GITHUB_SHA"

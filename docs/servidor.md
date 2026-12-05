@@ -1,128 +1,146 @@
 # Servidor: puesta en marcha y despliegue automático
 
-Guía para dejar el portafolio corriendo en el servidor `bastion` (Ubuntu + Docker, Caddy, red `proxy`) y que se actualice solo al hacer merge a `main`. Se hace **una vez**, en este orden, **antes** del primer merge. Esta guía no se ha ejecutado todavía: si un paso falla, es información útil para corregirla.
+Guía para dejar el portafolio corriendo en `bastion`, montado igual que Bastion Tickets, y que se actualice solo al hacer merge a `main`. Se hace **una vez**. Esta guía no se ha ejecutado todavía: si un paso falla, es información útil para corregirla.
 
-Cómo encaja: el CI construye y publica las imágenes en GHCR; después, un runner instalado en el servidor ejecuta `sudo desplegar-portafolio <commit>` ([script](../scripts/desplegar-portafolio.sh)), que descarga las imágenes, levanta todo y espera a que esté sano (si no lo está, vuelve a la versión anterior).
+## Cómo está montado el servidor
 
-## 0. Requisitos
+| Qué | Dónde |
+|---|---|
+| Proyectos | `/srv/proyectos/<nombre>`: un **clon** del repo, propiedad de `devhector`, con su `.env` (de `devhector`, permisos 600). Este: `/srv/proyectos/portafolio` |
+| Caddy y CoreDNS | `/srv/proxy/` (compose propio). El Caddyfile tiene `local_certs` e importa `/etc/caddy/sitios/*.caddy`, montado desde `/srv/proxy/sitios/`: un archivo por sitio |
+| Runner de GitHub | usuario `gha-runner`; uno por repositorio, cada uno en `/opt/actions-runner*`, todos con la etiqueta `bastion` |
+| Script de despliegue | `/usr/local/bin/desplegar-<proyecto>` (root, 755), que el runner ejecuta con `sudo` |
 
-- Docker con el plugin Compose **2.18 o superior** (`docker compose version`; el script usa `up --wait --wait-timeout`).
-- La red de Caddy: `docker network ls | grep proxy` (si no existe: `docker network create proxy`).
-- Un nombre de dominio que resuelva al servidor (en red local sirve un registro en el router o en el archivo `hosts` de tus equipos).
+Cómo encaja: el CI construye y publica las imágenes en GHCR; después, el runner del servidor ejecuta `sudo desplegar-portafolio <commit>` ([script](../scripts/desplegar-portafolio.sh)). El script actualiza el clon (`git fetch` y `git merge --ff-only` como `devhector`, así el compose del servidor se actualiza solo), apunta el `TAG` en el `.env`, descarga las imágenes, levanta todo y espera a que esté sano; si no lo está, vuelve al `TAG` anterior. Las imágenes y el repo son públicos: no hay token, `docker login` ni deploy key.
 
-## 1. Carpeta del despliegue
-
-```bash
-sudo mkdir -p /opt/portafolio
-sudo chown root:root /opt/portafolio
-```
-
-Copia ahí [`docker-compose.server.yml`](../docker-compose.server.yml) (propiedad de root) y crea el `.env` a partir de [`.env.example`](../.env.example):
+## 1. El clon y el `.env` (como `devhector`)
 
 ```bash
-sudo install -o root -g root -m 0644 docker-compose.server.yml /opt/portafolio/
-sudo install -o root -g root -m 0600 .env.example /opt/portafolio/.env
-sudo nano /opt/portafolio/.env        # poner valores reales
+cd /srv/proyectos
+git clone https://github.com/hatorob/portafolio2025.git portafolio
+cd portafolio
+cp .env.example .env
+chmod 600 .env
+nano .env
 ```
 
-Valores que hay que generar (no reutilices los de ejemplo):
+Valores que hay que poner en el `.env`:
 
 ```bash
 openssl rand -hex 24        # POSTGRES_PASSWORD (también dentro de DATABASE_URL)
 openssl rand -base64 48     # JWT_SECRET
 ```
 
-- `DOMINIO`: sin `https://` ni `/` (p. ej. `portafolio.tudominio.com`). La API lo usa como origen permitido.
-- `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD`: el único administrador (contraseña de 12 caracteres o más).
-- Deja `TAG=main`; el script lo reemplaza por el commit en cada despliegue.
+- `DOMINIO=portafolio.bastion.internal` (sin `https://` ni `/`; la API lo usa como origen permitido).
+- `POSTGRES_*` y `DATABASE_URL`: usuario, contraseña y base deben coincidir en los dos sitios.
+- `SEED_OWNER_EMAIL` y `SEED_OWNER_PASSWORD` (12 caracteres o más): el único administrador.
+- `COMPOSE_FILE=docker-compose.server.yml` ya viene en el ejemplo: con él, `docker compose` funciona sin `-f` dentro de la carpeta. No lo quites.
+- Deja `TAG=main`: el script lo reemplaza por el commit en cada despliegue.
 
-El `.env` queda con permisos `0600` y propiedad de root: el runner no puede leerlo, solo el script (que corre con sudo).
+El clon tiene que estar en `main` (es lo que trae `git clone`); el script solo avanza en línea recta (`--ff-only`), así que **no hagas commits ni cambios a mano en ese clon**.
 
-> El `docker-compose.server.yml` de esta carpeta **no se actualiza solo**. Si cambia en el repo, vuelve a copiarlo.
+## 2. El script de despliegue (root)
 
-## 2. El script y el permiso mínimo para el runner
+Desde el clon:
 
 ```bash
 sudo install -o root -g root -m 0755 scripts/desplegar-portafolio.sh /usr/local/bin/desplegar-portafolio
 ```
 
-Un usuario sin privilegios para el runner. **No lo añadas al grupo `docker`** (equivale a ser root): solo podrá ejecutar este script:
+La copia de `/usr/local/bin` **no se actualiza sola** (a propósito: lo que corre como root no cambia por un merge). Si el script cambia en el repo, vuelve a ejecutar este `install`.
+
+## 3. sudoers
+
+El `gha-runner` ya existe y tiene permiso para `desplegar-tickets`. Añade el nuevo script en la misma línea:
 
 ```bash
-sudo adduser --disabled-password --gecos "" github-runner
-echo 'github-runner ALL=(root) NOPASSWD: /usr/local/bin/desplegar-portafolio' | sudo tee /etc/sudoers.d/desplegar-portafolio
-sudo chmod 440 /etc/sudoers.d/desplegar-portafolio
-sudo visudo -c        # debe decir "parsed OK"
+sudo visudo -f /etc/sudoers.d/gha-runner
 ```
 
-El script valida que el argumento sea un commit de 40 caracteres hexadecimales y rechaza cualquier otra cosa.
+Debe quedar:
 
-## 3. Runner de GitHub para este repositorio
+```
+gha-runner ALL=(root) NOPASSWD: /usr/local/bin/desplegar-tickets, /usr/local/bin/desplegar-portafolio
+```
 
-Los runners son por repositorio: el de otros proyectos (p. ej. Bastion) no sirve aquí. En el repositorio: **Settings → Actions → Runners → New self-hosted runner → Linux x64** muestra los comandos de descarga y un token de un solo uso. Como usuario `github-runner` y en su propia carpeta:
+Y comprueba: `sudo visudo -c` (debe decir `parsed OK`). El script valida que el argumento sea un commit de 40 caracteres hexadecimales y rechaza cualquier otra cosa.
+
+## 4. Segundo runner, para este repositorio
+
+Los runners son por repositorio: el de Bastion no recibe los trabajos de este. Se instala otro, con el **mismo usuario** `gha-runner`, en su propia carpeta y con la misma etiqueta. En el repositorio: **Settings → Actions → Runners → New self-hosted runner → Linux x64** muestra los comandos de descarga y un token de un solo uso.
 
 ```bash
-sudo -u github-runner -i
-mkdir ~/actions-runner-portafolio && cd ~/actions-runner-portafolio
+sudo mkdir /opt/actions-runner-portafolio
+sudo chown gha-runner:gha-runner /opt/actions-runner-portafolio
+sudo -u gha-runner -i
+cd /opt/actions-runner-portafolio
 # descargar y descomprimir como indica GitHub, y luego:
-./config.sh --url https://github.com/hatorob/portafolio2025 --token <TOKEN> --labels bastion --unattended
+./config.sh --url https://github.com/hatorob/portafolio2025 --token <TOKEN> --name bastion --labels bastion --unattended
 exit
-cd /home/github-runner/actions-runner-portafolio
-sudo ./svc.sh install github-runner
+cd /opt/actions-runner-portafolio
+sudo ./svc.sh install gha-runner
 sudo ./svc.sh start
 sudo ./svc.sh status
 ```
 
-La etiqueta `bastion` es la que usa `runs-on` en el [CI](../.github/workflows/ci.yml). Si prefieres otra, cámbiala en las dos partes.
+El servicio se llamará `actions.runner.hatorob-portafolio2025.bastion`. La etiqueta `bastion` es la que usa `runs-on` en el [CI](../.github/workflows/ci.yml).
 
-**Seguridad (el repo es público):** en **Settings → Actions → General → Fork pull request workflows**, exige aprobación para colaboradores externos. El job de despliegue ya solo corre en pushes a `main`, sin checkout, y no tiene permisos sobre el repositorio.
+**Seguridad (el repo es público):** en **Settings → Actions → General → Fork pull request workflows**, exige aprobación para colaboradores externos. El job de despliegue ya solo corre en pushes a `main`, sin checkout, sin token y sin permisos sobre el repositorio.
 
-## 4. Caddy
+## 5. Caddy
 
-Añade un bloque que apunte al alias del servicio `web` en la red `proxy` (el nombre y el estilo de TLS dependen de cómo tengas configurado Caddy):
+Un archivo por sitio, en `/srv/proxy/sitios/portafolio.caddy`:
 
 ```caddyfile
-portafolio.tudominio.com {
+portafolio.bastion.internal {
     reverse_proxy portafolio-web:80
 }
 ```
 
-Para un nombre solo local (como `*.bastion.internal`), añade `tls internal` dentro del bloque. Solo `web` se conecta a esa red: la API y la base de datos no son alcanzables desde Caddy. Recarga Caddy como lo hagas habitualmente.
+No hace falta `tls internal`: el Caddyfile ya tiene `local_certs`. Recarga:
 
-Importante para el límite de intentos de login: nginx del `web` pasa `X-Forwarded-For` tal como lo arma Caddy. Si pones otro proxy delante (Cloudflare Tunnel), revisa esa cadena antes de abrir el sitio al público.
+```bash
+docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+```
 
-## 5. Paquetes públicos en GHCR
+`portafolio-web` es el alias del servicio `web` en la red `proxy`. Solo `web` está en esa red: la API y la base de datos no son alcanzables desde Caddy.
 
-Las imágenes se publican en el primer merge a `main` y **nacen privadas**. Después de ese primer CI: perfil de GitHub → **Packages** → `portafolio2025/api` → **Package settings → Change visibility → Public**. Repite con `portafolio2025/web`. Sin esto, el `docker pull` del servidor falla.
+Si algún día pones otro proxy delante (un túnel público), revisa antes la cadena de `X-Forwarded-For`: nginx del `web` la pasa tal como la arma Caddy y la API limita los intentos de login por IP.
 
-## 6. Primer despliegue
+## 6. DNS
 
-1. Haz el merge a `main`. El CI corre las pruebas, publica las imágenes y lanza `desplegar`.
-2. Es normal que ese **primer** `desplegar` falle en el `pull` si los paquetes aún eran privados: pasa a públicos (paso 5) y usa **Re-run failed jobs** en la ejecución de Actions.
-3. Cuando termine bien, crea el administrador (una sola vez):
+El CoreDNS de `/srv/proxy/Corefile` sirve `*.bastion.internal`. Revisa si el nombre ya resuelve desde un equipo de la red (`nslookup portafolio.bastion.internal`). Si el Corefile resuelve cualquier subdominio, no hay nada que hacer; si lista nombres uno a uno, añade `portafolio.bastion.internal` ahí y reinicia CoreDNS como lo hagas habitualmente.
+
+## 7. Primer despliegue, en este orden
+
+1. **Merge a `main`.** El CI corre, publica las imágenes y el job `desplegar` queda **en cola esperando al runner**. Es normal.
+2. **Paquetes de GHCR a Public.** Nacen privados. Perfil de GitHub → **Packages** → `portafolio2025/api` → **Package settings → Change visibility → Public**; igual con `portafolio2025/web`.
+3. **Preparar el servidor:** secciones 1 a 6 (clon, `.env`, script, sudoers, runner y Caddy). Al conectarse el runner, toma el trabajo en cola. Si el job ya había fallado (por ejemplo, el `pull` con los paquetes aún privados), usa **Re-run failed jobs** en la ejecución de Actions.
+4. **Seed del administrador** (una sola vez), cuando el despliegue haya terminado bien:
 
    ```bash
-   cd /opt/portafolio
-   sudo docker compose -f docker-compose.server.yml exec api node dist/scripts/seed.js
+   cd /srv/proyectos/portafolio
+   docker compose -f docker-compose.server.yml exec api node dist/scripts/seed.js
    ```
 
-4. Quita `SEED_OWNER_EMAIL` y `SEED_OWNER_PASSWORD` del `.env` y recrea la API: `sudo docker compose -f docker-compose.server.yml up -d` (toma el `TAG` del `.env`).
-5. Comprueba: `https://<tu dominio>/` carga, `https://<tu dominio>/api/health/ready` responde `ok`, y puedes entrar en `/login` con el administrador. Carga el contenido real desde el panel.
+   Después borra `SEED_OWNER_EMAIL` y `SEED_OWNER_PASSWORD` del `.env` y recrea la API con `docker compose up -d`.
+5. **Comprueba:** `https://portafolio.bastion.internal/` carga, `https://portafolio.bastion.internal/api/health/ready` responde `ok` y puedes entrar en `/login` con el administrador. Carga el contenido real desde el panel.
 
-## 7. Día a día
+## 8. Día a día
 
-- **Actualizar:** hacer merge a `main`. Nada más.
-- **Ver estado:** `sudo docker compose -f /opt/portafolio/docker-compose.server.yml ps` y `... logs --tail 100 api web`.
+- **Actualizar:** hacer merge a `main`. Nada más. El compose también se actualiza solo (viene en el clon). Excepción: si cambia `scripts/desplegar-portafolio.sh` o `scripts/respaldar-portafolio.sh`, hay que reinstalarlos con `sudo install` (secciones 2 y 9).
+- **Ver estado:** `cd /srv/proyectos/portafolio && sudo docker compose ps` y `sudo docker compose logs --tail 100 api web`.
 - **Volver a una versión anterior** (el commit tiene que seguir en GHCR; se conservan las últimas 15 versiones): `sudo /usr/local/bin/desplegar-portafolio <commit de 40 caracteres>`.
-- **Si el despliegue no queda sano**, el script vuelve solo a la versión anterior y el job de Actions queda en rojo con los últimos logs.
+- **Si el despliegue no queda sano**, el script vuelve solo al `TAG` anterior y el job de Actions queda en rojo con los últimos logs de la API. Si el `TAG` anterior era `main`, no hay versión fija a la que volver y el `TAG` queda en el commit nuevo: revisa los logs.
 
-Volver a una versión anterior **no deshace migraciones** de la base de datos. Una migración destructiva exige restaurar una copia de seguridad (sección 8).
+Volver a una versión anterior **no deshace migraciones** de la base de datos. Una migración destructiva exige restaurar una copia de seguridad (sección 9).
 
-## 8. Copias de seguridad
+## 9. Copias de seguridad
 
 El [script](../scripts/respaldar-portafolio.sh) guarda la base de datos (`pg_dump`) y los archivos subidos (imágenes y CV) en `/var/backups/portafolio`, comprueba que ambas copias se pueden leer y borra las de más de 14 días. Sin esto, un fallo del disco o una migración mala pierde todo el contenido.
 
 ```bash
+cd /srv/proyectos/portafolio
 sudo install -o root -g root -m 0755 scripts/respaldar-portafolio.sh /usr/local/bin/respaldar-portafolio
 sudo /usr/local/bin/respaldar-portafolio        # probarlo una vez a mano
 echo '30 3 * * * root /usr/local/bin/respaldar-portafolio >> /var/log/portafolio-respaldo.log 2>&1' | sudo tee /etc/cron.d/portafolio-respaldo
@@ -135,8 +153,8 @@ Se ejecuta cada día a las 3:30. Si falla, solo queda escrito en `/var/log/porta
 Un respaldo que nunca se ha restaurado no se sabe si sirve. Prueba el procedimiento cuando el sitio ya tenga contenido, y mejor en una ventana tranquila: reemplaza los datos actuales.
 
 ```bash
-cd /opt/portafolio
-C="sudo docker compose -f docker-compose.server.yml"
+cd /srv/proyectos/portafolio
+C="sudo docker compose"
 $C stop web api                                   # nadie escribe mientras se restaura
 # base de datos (elige el archivo db-AAAAMMDD-HHMMSS.dump)
 $C exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < /var/backups/portafolio/db-XXXX.dump
