@@ -1,4 +1,5 @@
 // Tipos y esquemas Zod compartidos entre apps/api y apps/web.
+export * from './api-error.js';
 export * from './common.js';
 export * from './auth.js';
 export * from './project.js';
