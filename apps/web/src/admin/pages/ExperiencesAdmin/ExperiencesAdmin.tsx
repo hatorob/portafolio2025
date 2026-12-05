@@ -1,86 +1,54 @@
 import type { Experience } from "../../../../core/domain/entities";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Button, StatusBlock } from "../../../components/ui";
+import { PageHeader } from "../../components/PageHeader";
+import { EntityRow } from "../../components/EntityRow";
 import { useExperiences } from "../../../hooks/experiences/useExperiences";
 import { formatDateRange } from "../../../utils/formateDateRange";
 import { ExperienceFormModal } from "./ExperiencesFormModal";
+import "../../components/admin.scss";
 
 export const ExperiencesAdmin = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedExperience, setSelectedExperience] = useState<Experience | null>(null);
-
   const { data: experiences = [], isLoading, error } = useExperiences();
 
-  const sortedExperiences = [...experiences].sort((a, b) => {
-    if (a.current) return -1;
-    if (b.current) return 1;
+  const sorted = useMemo(
+    () =>
+      [...experiences].sort((a, b) => {
+        if (a.current !== b.current) return a.current ? -1 : 1;
+        return new Date(b.dateEnd || b.dateInit).getTime() - new Date(a.dateEnd || a.dateInit).getTime();
+      }),
+    [experiences],
+  );
+  const sugerencias = useMemo(() => [...new Set(experiences.flatMap((e) => e.skills))].sort(), [experiences]);
 
-    const dateA = new Date(a.dateEnd || a.dateInit).getTime();
-    const dateB = new Date(b.dateEnd || b.dateInit).getTime();
-
-    return dateB - dateA;
-  });
-
-  const openCreateModal = () => {
-    setSelectedExperience(null);
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = (experience: Experience) => {
-    setSelectedExperience(experience);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setSelectedExperience(null);
-    setIsModalOpen(false);
-  };
-
-  if (isLoading) return <p>Cargando experiencias...</p>;
-  if (error) return <p>Error cargando experiencias</p>;
+  const open = (experience: Experience | null) => { setSelectedExperience(experience); setIsModalOpen(true); };
+  const close = () => { setSelectedExperience(null); setIsModalOpen(false); };
 
   return (
-    <div>
-      <h1>Experiencias laborales</h1>
+    <>
+      <PageHeader titulo="Experiencia" descripcion="Los pasos de «Del cable al código», de la más reciente a la más antigua." accion={<Button onClick={() => open(null)}>Crear experiencia</Button>} />
 
-      <button onClick={openCreateModal}>Crear experiencia</button>
+      {isLoading && <StatusBlock estado="cargando" />}
+      {error && <StatusBlock estado="error" mensaje="No se pudieron cargar las experiencias." />}
+      {!isLoading && !error && sorted.length === 0 && <StatusBlock estado="vacio" mensaje="Aún no hay experiencias. Crea la primera." />}
 
-      <hr />
+      {sorted.length > 0 && (
+        <ul className="admin-lista">
+          {sorted.map((e) => (
+            <EntityRow
+              key={e.id}
+              titulo={`${e.role} · ${e.company}`}
+              meta={formatDateRange(e.dateInit, e.dateEnd)}
+              estados={e.current ? [{ texto: "Actual", tono: "senal" }] : []}
+              alEditar={() => open(e)}
+            />
+          ))}
+        </ul>
+      )}
 
-      {sortedExperiences.length === 0 && <p>No hay experiencias creadas.</p>}
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4,1fr)",
-          gap: "2rem"
-        }}
-      >
-        {sortedExperiences.map((experience) => (
-          <div
-            key={experience.id}
-            onClick={() => openEditModal(experience)}
-            style={{
-              border: "1px solid #ccc",
-              padding: "12px",
-              marginBottom: "10px",
-              cursor: "pointer",
-            }}
-          >
-            <h3>{experience.company}</h3>
-            <p>{experience.role}</p>
-            <p>{experience.area}</p>
-            <small>
-              {formatDateRange(experience.dateInit, experience.dateEnd)}
-            </small>
-          </div>
-        ))}
-      </div>
-
-      <ExperienceFormModal
-        isOpen={isModalOpen}
-        selectedExperience={selectedExperience}
-        onClose={closeModal}
-      />
-    </div>
+      <ExperienceFormModal isOpen={isModalOpen} selectedExperience={selectedExperience} onClose={close} sugerencias={sugerencias} />
+    </>
   );
 };
