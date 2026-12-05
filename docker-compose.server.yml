@@ -1,0 +1,90 @@
+# Despliegue en el servidor bastion: detrás de Caddy, sin ningún puerto publicado.
+# Las imágenes las construye GitHub Actions y las publica en GHCR; el servidor solo las descarga.
+# Las variables salen del .env de esta carpeta (ver .env.example). TAG es el commit desplegado.
+#
+# Primera vez (la API ya aplicó las migraciones al arrancar), crear el único usuario ADMIN:
+#   docker compose -f docker-compose.server.yml exec api node dist/scripts/seed.js
+name: portafolio
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?falta POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?falta POSTGRES_DB}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - interna            # solo la API llega a la base
+    mem_limit: 512m
+
+  api:
+    image: ghcr.io/hatorob/portafolio2025/api:${TAG:-main}
+    build:                 # plan B: construir en el servidor si GitHub no está disponible
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: prod
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: ${DATABASE_URL:?falta DATABASE_URL}
+      WEB_ORIGIN: https://${DOMINIO:?falta DOMINIO}
+      LOG_LEVEL: info
+      JWT_SECRET: ${JWT_SECRET:?falta JWT_SECRET}
+      STORAGE_DIR: /app/storage
+      # Solo las usa el seed (node dist/scripts/seed.js).
+      SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:-}
+      SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:-}
+    volumes:
+      - files-data:/app/storage
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s    # da tiempo a prisma migrate deploy
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - interna            # solo el web (nginx) llega a la API; Caddy no
+    mem_limit: 768m
+
+  web:
+    image: ghcr.io/hatorob/portafolio2025/web:${TAG:-main}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: prod
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      interna: {}          # para que nginx llegue a `api`
+      proxy:
+        aliases: ["portafolio-web"]   # a este nombre apunta Caddy: reverse_proxy portafolio-web:80
+    mem_limit: 128m
+
+volumes:
+  db-data:
+  files-data:
+
+networks:
+  interna:
+    internal: true         # sin salida a internet ni puertos publicados
+  proxy:
+    external: true         # la red de Caddy (docker network create proxy)
