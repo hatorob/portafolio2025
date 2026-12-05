@@ -11,8 +11,9 @@ Cada fase sigue el mismo ciclo: plan → OK del dueño → implementar → verif
 | 1 | Monorepo y frontend desbloqueado | ✅ hecha (`a532a32`, `a2d0eaa`) |
 | 2 | Backend (`apps/api`) | ✅ hecha en código (`0996eec` … `f103b38`); **falta ver los e2e en verde en CI** |
 | 3 | Frontend real contra la API | ✅ hecha en código (`593ead5` … `5cc78fe`); **sin probar contra la API real** |
-| 4 | Contenedores y CI | ✅ hecha en código (`20177b9` … este commit); **ningún Dockerfile se ha construido ni el CI ha corrido** |
-| 5+ | Ver "Fases siguientes" | ⏳ **siguiente** (por confirmar) |
+| 4 | Contenedores y CI | ✅ hecha en código (`20177b9` … `216cda2`); **ningún Dockerfile se ha construido ni el CI ha corrido** |
+| 5 | Despliegue | 🔶 código y guía listos (`608430b` … `1ecc82e`); **falta ejecutarla en el servidor** (paso 4) y el acceso público (paso 6) |
+| Cierre | Ver "Fases siguientes" | ⏳ pendiente (por confirmar) |
 
 ## Objetivo
 
@@ -129,7 +130,7 @@ Seis pasos, cada uno con su commit:
 | 3 | `docker-compose.server.yml` (db, api, web; redes `interna` y `proxy`) y `.env.example` de despliegue | `2cfb8be` |
 | 4 | CI: job `docker` (construye en PR, publica en GHCR solo en `main`) | `3547c46` |
 | 5 | CI: prueba de humo de las imágenes (`scripts/humo-imagenes.sh`) antes de publicar | `0a60354` |
-| 6 | Documentación: README de la raíz, este plan, `CLAUDE.md` | este commit |
+| 6 | Documentación: README de la raíz, este plan, `CLAUDE.md` | `216cda2` |
 
 ### Decisiones tomadas
 
@@ -153,9 +154,43 @@ Seis pasos, cada uno con su commit:
 - Las variables `SEED_OWNER_*` quedan en el entorno de la API mientras estén en el `.env` del servidor: borrarlas después del seed.
 - Sin copias de seguridad de la base ni del volumen de archivos (a decidir en la Fase 5).
 
+## Fase 5: despliegue 🔶
+
+Guía de puesta en marcha: [`docs/servidor.md`](servidor.md). Lo que vive en el repo está hecho; lo que ocurre en el servidor lo ejecuta el dueño con esa guía.
+
+| Paso | Qué | Estado |
+|---|---|---|
+| 1 | `scripts/desplegar-portafolio.sh`: pull, `up --wait` y vuelta al `TAG` anterior si no queda sano | ✅ `608430b` |
+| 2 | Job `desplegar` en el CI (runner del servidor, solo en push a `main`, sin checkout) | ✅ `204d6d6` |
+| 3 | Guía del servidor: carpeta, `.env`, `sudoers`, runner, Caddy, GHCR | ✅ `437f0bb` |
+| 4 | Primer despliegue y seed del ADMIN, con la guía | ⏳ lo hace el dueño en el servidor |
+| 5 | Respaldo diario de base y archivos (`scripts/respaldar-portafolio.sh`) y procedimiento de restauración | ✅ `1ecc82e` (cron y restauración por probar) |
+| 6 | Acceso público (Cloudflare Tunnel o Tailscale Funnel) | ⏳ después de que funcione en red local |
+
+### Decisiones tomadas
+
+- Runner de GitHub **nuevo para este repo** (los runners son por repositorio), con la etiqueta `bastion`, usuario `github-runner` fuera del grupo `docker`: solo puede ejecutar el script de despliegue con `sudo`.
+- Paquetes de GHCR **públicos**: el servidor descarga sin token ni `docker login`.
+- El script valida que el argumento sea un commit de 40 caracteres hexadecimales; el job no hace checkout, así que en el servidor no corre código del repo.
+- Empezar en red local; el dominio y el acceso público quedan para el paso 6. El contenido real se carga a mano por el panel (sin script de importación desde AWS).
+- Copias: `pg_dump` y `tar` dentro de los contenedores, diarias, 14 días de retención.
+
+### Pendiente de verificar
+
+- **Nada se ha ejecutado en el servidor.** Los scripts se probaron en la PC con un `docker` y un `flock` falsos (flujo de éxito, fallo con vuelta atrás, validación de entrada, respaldos incompletos); no con Docker real.
+- El `--wait` de compose con los healthchecks, y que Compose sea 2.18 o superior.
+- El runner (registro, servicio, etiqueta, `sudo`), el cron y la restauración de una copia: **una copia que nunca se restauró no se sabe si sirve**.
+- El primer `desplegar` puede fallar en el `pull` si los paquetes aún son privados (se resuelve pasándolos a públicos y re-ejecutando).
+
+### Deuda conocida
+
+- El `docker-compose.server.yml` del servidor se copia a mano; si cambia en el repo, hay que copiarlo otra vez.
+- Volver a una versión anterior no deshace migraciones de la base.
+- Las copias están en el mismo disco, y si un respaldo falla nadie recibe un aviso (queda en `/var/log/portafolio-respaldo.log`).
+- `.env.example` del repo lleva un correo real como `SEED_OWNER_EMAIL`.
+
 ## Fases siguientes (propuesta, por confirmar)
 
 Estas fases no están definidas por el dueño; son un borrador según el contexto inicial.
 
-- **Fase 5: despliegue.** Runner self-hosted que llama a un script fijo del servidor, creación del admin con el seed, carga del contenido real y, después, el túnel público.
 - **Cierre:** borrar `amplify/` y retirar el soporte mock del arranque de producción (el README de la raíz ya se actualizó en la Fase 4).
