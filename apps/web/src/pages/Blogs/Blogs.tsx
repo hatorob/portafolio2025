@@ -1,71 +1,38 @@
-import { useState } from "react";
-import { CardBlog } from "../../components/Cards/CardBlog/CardBlog";
-import { SkeletonBlog } from "../../components/Cards/CardBlog/SkeletonBlog";
-import { useBlogs } from "../../hooks/blogs/useBlogs";
-import './Blog.scss';
+import { useMemo, useState } from 'react'
+import { BlogEntry } from '../../components/home/BlogEntry'
+import { Field, Input, Section, SectionHeader, Select, StatusBlock } from '../../components/ui'
+import { useBlogs } from '../../hooks/blogs/useBlogs'
+import { useSiteContent } from '../../hooks/site/useSiteContent'
+import '../listado.scss'
+
+// shortcut: se piden hasta 100 entradas publicadas (el máximo de la API) y se filtra en el navegador; paginar si un día hay más.
+const ALL = { filter: { published: true }, limit: 100, orderBy: { field: 'publishedAt', direction: 'desc' } } as const
 
 export const Blogs = () => {
+  const { data: site } = useSiteContent()
+  const { data, isLoading, isError, refetch } = useBlogs(ALL)
+  const [search, setSearch] = useState('')
+  const [skill, setSkill] = useState('')
 
-  const [search, setSearch] = useState("");
-  const [skill, setSkill ] = useState("");
-
-  const { data: blogs, isLoading: isLoadingBlogs } = useBlogs({
-    filter: {
-      published: true,
-      search: search.trim() || undefined,
-      skills: skill ? [skill] : undefined,
-    },
-    orderBy: {
-      field: "createdAt",
-      direction: "desc",
-    },
-  });
-  
+  const skills = useMemo(() => [...new Set((data ?? []).flatMap((b) => b.skills))].sort((a, b) => a.localeCompare(b)), [data])
+  const blogs = (data ?? []).filter((b) => (!skill || b.skills.includes(skill)) && (!search.trim() || b.title.toLowerCase().includes(search.trim().toLowerCase())))
 
   return (
-    <div className="section">
-      <h1>Blogs</h1>
-      <div style={{
-        display: "flex",
-        justifyContent: "center",
-        padding: "3rem 0",
-        gap: "3rem",
-      }}>
-        <select
-          style={{ backgroundColor: "#00c3ef", border: "none", borderRadius: "2rem", padding: "1rem 2rem", color: "#fff"}}
-          name="technology" id="technology" onChange={(e) => setSkill(e.target.value)}>
-          <option value="">Selecciona una tecnología</option>
-          <option value="react">React</option>
-          <option value="angular">Angular</option>
-        </select>
-        {/* Buscador */}
-        <input
-          className="input-custom"
-          style={{
-            border: "1px solid #00c3ef",
-            borderRadius: "2rem",
-            padding: "1rem 2rem",
-            background: "transparent",
-            color: "#00c3ef"
-          }}
-          type="text"
-          placeholder="Buscar por título..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+    <Section etiqueta="titulo-blogs">
+      <SectionHeader id="titulo-blogs" nivel={1} kicker={site?.sections.blog.kicker} titulo={site?.sections.blog.title ?? 'Blog'} subtitulo={site?.sections.blog.subtitle} />
+      <div className="listado__filtros">
+        <Field etiqueta="Buscar por título"><Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} /></Field>
+        <Field etiqueta="Tecnología">
+          <Select value={skill} onChange={(e) => setSkill(e.target.value)}>
+            <option value="">Todas</option>
+            {skills.map((s) => <option key={s} value={s}>{s}</option>)}
+          </Select>
+        </Field>
       </div>
-        {!isLoadingBlogs && blogs?.length === 0 && <p>No hay blogs que mostrar todavía.</p>}
-        <div className="blogs-grid">
-          {
-            (isLoadingBlogs)
-              ? Array.from({ length: 3}).map( (_,i) => (
-                  <SkeletonBlog key={`skeleton_card_blog_${i}`} index={i} />
-                ))
-              : (blogs ?? []).map( (blog, index) => {
-                  return <CardBlog key={`card_blog_${blog.id}`} blog={blog} index={index} isHome={false}/>
-                })
-          }
-        </div>
-    </div>
+      {isLoading ? <StatusBlock estado="cargando" />
+        : isError ? <StatusBlock estado="error" alReintentar={() => refetch()} />
+        : blogs.length === 0 ? <StatusBlock estado="vacio" mensaje="No hay artículos que coincidan." />
+        : <ul className="listado__entradas">{blogs.map((b) => <li key={b.id}><BlogEntry blog={b} /></li>)}</ul>}
+    </Section>
   )
 }

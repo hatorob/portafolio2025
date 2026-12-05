@@ -1,0 +1,11 @@
+// Estilos compartidos por las listas públicas (proyectos y blog).
+.listado {
+  &__filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: var(--espacio-4);
+    margin-bottom: var(--espacio-10);
+  }
+  &__proyectos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--espacio-5); }
+  &__entradas { margin: 0; padding: 0; border-top: 1px solid var(--color-borde); list-style: none; }
+}

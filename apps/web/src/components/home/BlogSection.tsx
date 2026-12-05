@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Blog, SiteSection } from '../../../core/domain/entities'
-import { postDate, readingMinutes } from '../../lib/home'
 import { Section, SectionHeader, StatusBlock } from '../ui'
+import { BlogEntry } from './BlogEntry'
 import { Reveal } from './Reveal'
 import './BlogSection.scss'
 
@@ -27,18 +27,7 @@ export function BlogSection({ section, blogs, status, onRetry }: Props) {
       ) : (
         <Reveal>
           <ul className="blog__lista">
-            {blogs.map((b) => (
-              <li key={b.id}>
-                <Link to={`/blogs/${b.slug}`} className="blog__entrada">
-                  <span className="blog__fecha">{postDate(b.publishedAt ?? b.createdAt)} · {readingMinutes(b.content)} min</span>
-                  <span className="blog__texto">
-                    <span className="blog__titulo">{b.title}</span>
-                    <span className="blog__resumen">{b.shortDescription}</span>
-                  </span>
-                  <span className="blog__flecha" aria-hidden="true">→</span>
-                </Link>
-              </li>
-            ))}
+            {blogs.map((b) => <li key={b.id}><BlogEntry blog={b} /></li>)}
           </ul>
         </Reveal>
       )}

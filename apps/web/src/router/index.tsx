@@ -5,6 +5,7 @@ import { Projects } from "../pages/Projects/Projects";
 import { Blogs } from "../pages/Blogs/Blogs";
 import { Project } from "../pages/Projects/Project";
 import { Blog } from "../pages/Blogs/Blog";
+import { NotFound } from "../pages/NotFound/NotFound";
 import { PrivateLayout } from "../layouts/PrivateLayout";
 import { Login } from "../pages/Login/Login";
 import { HomeAdmin } from "../admin/pages/HomeAdmin/HomeAdmin";
@@ -47,6 +48,10 @@ export const router = createBrowserRouter([
             {
                 path: "/blogs/:slug", 
                 element: <Blog />
+            },
+            {
+                path: "*",
+                element: <NotFound />
             },
         ]
     },
