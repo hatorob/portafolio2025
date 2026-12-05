@@ -162,14 +162,16 @@ Guía de puesta en marcha: [`docs/servidor.md`](servidor.md). Lo que vive en el 
 |---|---|---|
 | 1 | `scripts/desplegar-portafolio.sh`: pull, `up --wait` y vuelta al `TAG` anterior si no queda sano | ✅ `608430b` |
 | 2 | Job `desplegar` en el CI (runner del servidor, solo en push a `main`, sin checkout) | ✅ `204d6d6` |
-| 3 | Guía del servidor: carpeta, `.env`, `sudoers`, runner, Caddy, GHCR | ✅ `437f0bb` |
+| 3 | Guía del servidor (reescrita para el montaje real de Bastion: clon, `.env`, `sudoers`, runner, Caddy, DNS, GHCR) | ✅ `437f0bb`, reescrita en esta rama |
 | 4 | Primer despliegue y seed del ADMIN, con la guía | ⏳ lo hace el dueño en el servidor |
 | 5 | Respaldo diario de base y archivos (`scripts/respaldar-portafolio.sh`) y procedimiento de restauración | ✅ `1ecc82e` (cron y restauración por probar) |
 | 6 | Acceso público (Cloudflare Tunnel o Tailscale Funnel) | ⏳ después de que funcione en red local |
 
 ### Decisiones tomadas
 
-- Runner de GitHub **nuevo para este repo** (los runners son por repositorio), con la etiqueta `bastion`, usuario `github-runner` fuera del grupo `docker`: solo puede ejecutar el script de despliegue con `sudo`.
+- Montaje **igual que Bastion Tickets**: clon del repo en `/srv/proyectos/portafolio` (de `devhector`, con su `.env` 600), sitio de Caddy en `/srv/proxy/sitios/portafolio.caddy` y nombre `portafolio.bastion.internal`. `COMPOSE_FILE` en el `.env` en vez de `-f`.
+- Runner de GitHub **nuevo para este repo** (los runners son por repositorio) con el mismo usuario `gha-runner`, en `/opt/actions-runner-portafolio` y etiqueta `bastion`. `sudoers` solo permite ejecutar los scripts de despliegue con `sudo`.
+- El script de despliegue actualiza el clon con `git fetch` y `git merge --ff-only` como `devhector`, así el compose del servidor se actualiza solo.
 - Paquetes de GHCR **públicos**: el servidor descarga sin token ni `docker login`.
 - El script valida que el argumento sea un commit de 40 caracteres hexadecimales; el job no hace checkout, así que en el servidor no corre código del repo.
 - Empezar en red local; el dominio y el acceso público quedan para el paso 6. El contenido real se carga a mano por el panel (sin script de importación desde AWS).
@@ -184,7 +186,8 @@ Guía de puesta en marcha: [`docs/servidor.md`](servidor.md). Lo que vive en el 
 
 ### Deuda conocida
 
-- El `docker-compose.server.yml` del servidor se copia a mano; si cambia en el repo, hay que copiarlo otra vez.
+- Los scripts de `/usr/local/bin` (despliegue y respaldo) son copias propiedad de root: si cambian en el repo hay que reinstalarlos con `sudo install` (a propósito: lo que corre como root no cambia por un merge).
+- El clon del servidor solo avanza en línea recta (`--ff-only`): un cambio a mano en él hace fallar los despliegues.
 - Volver a una versión anterior no deshace migraciones de la base.
 - Las copias están en el mismo disco, y si un respaldo falla nadie recibe un aviso (queda en `/var/log/portafolio-respaldo.log`).
 - `.env.example` del repo lleva un correo real como `SEED_OWNER_EMAIL`.
