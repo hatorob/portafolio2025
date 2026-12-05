@@ -136,3 +136,18 @@ jobs:
           package-name: ${{ github.event.repository.name }}/${{ matrix.app }}
           package-type: container
           min-versions-to-keep: 15
+
+  desplegar:
+    name: Desplegar en el servidor
+    needs: docker
+    # Solo al hacer merge a main: nunca en PR ni en ramas.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, bastion]
+    permissions: {}          # no necesita tocar el repositorio ni los paquetes (son públicos)
+    concurrency:
+      group: desplegar-portafolio
+      cancel-in-progress: false   # un despliegue en curso nunca se corta a medias
+    steps:
+      # Sin checkout: en el servidor no se ejecuta código del repo, solo el script fijo que instaló root.
+      - name: Desplegar ${{ github.sha }}
+        run: sudo /usr/local/bin/desplegar-portafolio "$GITHUB_SHA"
