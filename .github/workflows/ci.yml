@@ -36,6 +36,7 @@ jobs:
       - run: pnpm -r --if-present lint
       - run: pnpm -r --if-present typecheck
       - run: pnpm --filter @portafolio/shared test
+      - run: pnpm --filter web test
       # Con cobertura: los umbrales están en apps/api/vitest.config.ts.
       - run: pnpm --filter @portafolio/api test:cov
       - run: pnpm build
