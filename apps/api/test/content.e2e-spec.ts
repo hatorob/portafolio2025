@@ -151,16 +151,16 @@ describe('contenido por GraphQL (e2e)', () => {
 
   describe('experiencias', () => {
     const ids: Record<string, string> = {};
-    const create = `mutation ($input: CreateExperienceInput!) { createExperience(input: $input) { id dateInit dateEnd } }`;
+    const create = `mutation ($input: CreateExperienceInput!) { createExperience(input: $input) { id dateInit dateEnd showInTerminal terminalLabel } }`;
     const companies = (r: Awaited<ReturnType<typeof anon>>) => rows<{ company: string }>(r, 'experiences').map((e) => e.company);
 
     it('crear devuelve las fechas como AAAA-MM-DD', async () => {
       const actual = await admin(create, { input: { company: 'Actual', role: 'Dev', dateInit: '2024-01-01', current: true } });
-      const vieja = await admin(create, { input: { company: 'Vieja', role: 'Dev', dateInit: '2020-01-01', dateEnd: '2022-12-31' } });
+      const vieja = await admin(create, { input: { company: 'Vieja', role: 'Dev', dateInit: '2020-01-01', dateEnd: '2022-12-31', showInTerminal: true, terminalLabel: 'Desarrollo backend' } });
       ids.actual = actual.data?.createExperience.id;
       ids.vieja = vieja.data?.createExperience.id;
-      expect(actual.data?.createExperience).toMatchObject({ dateInit: '2024-01-01', dateEnd: null });
-      expect(vieja.data?.createExperience).toMatchObject({ dateInit: '2020-01-01', dateEnd: '2022-12-31' });
+      expect(actual.data?.createExperience).toMatchObject({ dateInit: '2024-01-01', dateEnd: null, showInTerminal: false, terminalLabel: null });
+      expect(vieja.data?.createExperience).toMatchObject({ dateInit: '2020-01-01', dateEnd: '2022-12-31', showInTerminal: true, terminalLabel: 'Desarrollo backend' });
     });
 
     it('la lectura es pública y el trabajo actual (sin fecha de fin) va al final al ordenar por dateEnd', async () => {

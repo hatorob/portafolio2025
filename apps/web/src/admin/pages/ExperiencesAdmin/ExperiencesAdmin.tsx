@@ -41,7 +41,7 @@ export const ExperiencesAdmin = () => {
               key={e.id}
               titulo={`${e.role} · ${e.company}`}
               meta={formatDateRange(e.dateInit, e.dateEnd)}
-              estados={e.current ? [{ texto: "Actual", tono: "senal" }] : []}
+              estados={[...(e.current ? [{ texto: "Actual", tono: "senal" as const }] : []), ...(e.showInTerminal ? [{ texto: "En terminal" }] : [])]}
               alEditar={() => open(e)}
             />
           ))}

@@ -20,6 +20,8 @@ export class Experience {
   @Field() dateInit!: string;
   @Field(() => String, { nullable: true }) dateEnd?: string | null;
   @Field() current!: boolean;
+  @Field() showInTerminal!: boolean;
+  @Field(() => String, { nullable: true }) terminalLabel?: string | null;
   @Field(() => GraphQLISODateTime) createdAt!: Date;
   @Field(() => GraphQLISODateTime) updatedAt!: Date;
 }
@@ -35,6 +37,8 @@ export class CreateExperienceInput {
   @Field() dateInit!: string;
   @Field(() => String, { nullable: true }) dateEnd?: string | null;
   @Field({ nullable: true }) current?: boolean;
+  @Field({ nullable: true }) showInTerminal?: boolean;
+  @Field(() => String, { nullable: true }) terminalLabel?: string | null;
 }
 
 @InputType()
@@ -48,6 +52,8 @@ export class UpdateExperienceInput {
   @Field({ nullable: true }) dateInit?: string;
   @Field(() => String, { nullable: true }) dateEnd?: string | null;
   @Field({ nullable: true }) current?: boolean;
+  @Field({ nullable: true }) showInTerminal?: boolean;
+  @Field(() => String, { nullable: true }) terminalLabel?: string | null;
 }
 
 @InputType()

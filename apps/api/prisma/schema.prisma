@@ -112,6 +112,8 @@ model Experience {
   dateInit           DateTime  @map("date_init") @db.Date
   dateEnd            DateTime? @map("date_end") @db.Date
   current            Boolean   @default(false)
+  showInTerminal     Boolean   @default(false) @map("show_in_terminal")
+  terminalLabel      String?   @map("terminal_label")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
 

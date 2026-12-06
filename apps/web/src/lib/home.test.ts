@@ -3,7 +3,7 @@ import type { Experience } from "../../core/domain/entities";
 import { hopsOf, isLongStat, periodLabel, postDate, readingMinutes, splitHighlight, terminalLines } from "./home";
 
 const exp = (company: string, dateInit: string, extra: Partial<Experience> = {}): Experience =>
-  ({ id: company, company, role: "Ingeniero", area: null, responsibilities: [], skills: [], dateInit, dateEnd: null, current: false, createdAt: "", updatedAt: "", ...extra });
+  ({ id: company, company, role: "Ingeniero", area: null, responsibilities: [], skills: [], dateInit, dateEnd: null, current: false, showInTerminal: false, createdAt: "", updatedAt: "", ...extra });
 
 describe("periodLabel", () => {
   it("trabajo actual, mismo año y años distintos", () => {
@@ -39,6 +39,18 @@ describe("terminalLines", () => {
       { number: "03", text: "full stack", last: true },
     ]);
     expect(terminalLines(hopsOf([exp("A", "2018-01-01")]))).toEqual([{ number: "01", text: "Ingeniero", last: true }]);
+  });
+  it("con experiencias marcadas salen solo esas, con su texto propio o el area, y la ✓ en la última", () => {
+    const hops = hopsOf([
+      exp("A", "2018-01-01", { area: "telecomunicaciones", showInTerminal: true }),
+      exp("B", "2021-01-01", { area: "redes", showInTerminal: false }),
+      exp("C", "2024-01-01", { area: "full stack", current: true, showInTerminal: true, terminalLabel: "Desarrollo backend" }),
+      exp("D", "2022-01-01", { area: "docencia" }),
+    ]);
+    expect(terminalLines(hops)).toEqual([
+      { number: "01", text: "telecomunicaciones", last: false },
+      { number: "04", text: "Desarrollo backend", last: true },
+    ]);
   });
   it("sin experiencias no hay líneas", () => {
     expect(terminalLines([])).toEqual([]);
