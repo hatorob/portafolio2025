@@ -9,8 +9,8 @@
   &:hover .entrada__titulo { color: var(--color-acento); }
 
   &__fecha { flex: 0 0 160px; color: var(--color-texto-apagado); font: 400 var(--texto-13) / 1.6 var(--fuente-mono); }
-  &__texto { display: block; flex: 1 1 480px; min-width: 0; }
+  &__texto { display: block; flex: 1 1 320px; min-width: 0; }
   &__titulo { display: block; color: var(--color-texto); font: 600 var(--texto-24) / 1.3 var(--fuente-titulo); transition: color var(--transicion-rapida); }
   &__resumen { display: block; margin-top: 6px; color: var(--color-texto-apagado); font: 400 var(--texto-16) / 1.6 var(--fuente-texto); }
-  &__flecha { color: var(--color-acento); font-size: var(--texto-22); }
+  &__flecha { margin-left: auto; color: var(--color-acento); font-size: var(--texto-22); }
 }
