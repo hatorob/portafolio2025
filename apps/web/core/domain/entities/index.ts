@@ -16,6 +16,13 @@ interface Timestamps {
   updatedAt: string;
 }
 
+/** Imagen de la galería de un proyecto. */
+export interface ProjectGalleryItem {
+  imageKey: string;
+  alt: string;
+  caption?: string | null;
+}
+
 export interface Project extends Timestamps {
   title: string;
   slug: string;
@@ -31,6 +38,17 @@ export interface Project extends Timestamps {
   priority: number;
   impact?: string | null;
   adminEmail?: string | null;
+  // Caso de estudio (todo opcional: un proyecto sencillo no lo rellena).
+  client?: string | null;
+  role?: string | null;
+  /** AAAA-MM-DD */
+  periodStart?: string | null;
+  /** AAAA-MM-DD; vacío con `periodStart` = en curso. */
+  periodEnd?: string | null;
+  challenge?: string | null;
+  contributions?: string[];
+  results?: string[];
+  gallery?: ProjectGalleryItem[];
 }
 
 export interface Blog extends Timestamps {
@@ -109,6 +127,10 @@ export interface SiteContent {
   stats: SiteStat[];
   sections: Record<SiteSectionKey, SiteSection>;
   footerText: string;
+  /** Franja de contacto al pie del detalle de proyecto. */
+  projectCtaTitle: string;
+  projectCtaText: string;
+  projectCtaLabel: string;
   seoTitle: string;
   seoDescription: string;
   ogImageKey?: string | null;

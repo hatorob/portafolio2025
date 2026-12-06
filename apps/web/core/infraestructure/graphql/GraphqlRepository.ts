@@ -18,7 +18,9 @@ export function toInput(data: object, config: EntityConfig<unknown>): Row {
     if (value === "" && config.nullable.includes(field)) value = null;
     const nested = config.objectFields?.[field];
     if (nested && value && typeof value === "object") {
-      value = Object.fromEntries(nested.filter((k) => (value as Row)[k] !== undefined).map((k) => [k, (value as Row)[k]]));
+      // Un objeto (redes sociales) o una lista de objetos (galería): solo los subcampos que la API acepta.
+      const pick = (o: Row) => Object.fromEntries(nested.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+      value = Array.isArray(value) ? value.map((item) => pick(item as Row)) : pick(value as Row);
     }
     input[field] = value;
   }

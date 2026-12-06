@@ -80,6 +80,25 @@ describe("repositorio de proyectos", () => {
   });
 });
 
+describe("caso de estudio del proyecto", () => {
+  it("la galería se envía como lista de objetos con solo los subcampos de la API y el periodo vacío como null", () => {
+    const input = toInput(
+      {
+        title: "x", periodStart: "2026-01-05", periodEnd: "", client: "",
+        gallery: [{ imageKey: "projects/a.png", alt: "Portada", caption: null, extra: "no" }, { imageKey: "projects/b.png", alt: "Detalle" }],
+      },
+      projectConfig,
+    );
+    expect(input).toEqual({
+      title: "x", periodStart: "2026-01-05", periodEnd: null, client: null,
+      gallery: [{ imageKey: "projects/a.png", alt: "Portada", caption: null }, { imageKey: "projects/b.png", alt: "Detalle" }],
+    });
+  });
+  it("sin enviar la galería no se toca (editar un proyecto desde el formulario actual no la borra)", () => {
+    expect(toInput({ title: "x" }, projectConfig)).toEqual({ title: "x" });
+  });
+});
+
 describe("repositorio de experiencias", () => {
   it("las fechas son texto AAAA-MM-DD y dateEnd vacío se envía como null (trabajo actual)", async () => {
     const { request, sent } = fake({ createExperience: { id: "e1", dateInit: "2024-01-01", dateEnd: null } });
