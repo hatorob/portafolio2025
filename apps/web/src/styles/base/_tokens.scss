@@ -73,6 +73,10 @@
   // Movimiento
   --transicion-rapida: 150ms ease;
   --transicion: 250ms ease;
+  --dur-rapida: 150ms;
+  --dur-media: 250ms;
+  --dur-lenta: 400ms;
+  --ease-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :focus-visible {
@@ -84,5 +88,8 @@
   :root {
     --transicion-rapida: 0ms;
     --transicion: 0ms;
+    --dur-rapida: 0ms;
+    --dur-media: 0ms;
+    --dur-lenta: 0ms;
   }
 }
