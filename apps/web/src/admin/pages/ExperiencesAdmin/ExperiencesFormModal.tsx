@@ -20,6 +20,8 @@ type ExperienceForm = {
   dateInit: string;
   dateEnd: string;
   current: boolean;
+  showInTerminal: boolean;
+  terminalLabel: string;
 };
 
 type Props = {
@@ -40,6 +42,8 @@ const emptyForm = (e: Experience | null): ExperienceForm => ({
   dateInit: e?.dateInit ?? "",
   dateEnd: e?.dateEnd ?? "",
   current: e?.current ?? false,
+  showInTerminal: e?.showInTerminal ?? false,
+  terminalLabel: e?.terminalLabel ?? "",
 });
 
 export const ExperienceFormModal = ({ isOpen, selectedExperience, onClose, sugerencias }: Props) => {
@@ -51,6 +55,7 @@ export const ExperienceFormModal = ({ isOpen, selectedExperience, onClose, suger
   const { register, handleSubmit, reset, control, watch, formState: { errors, isDirty } } = useForm<ExperienceForm>();
   const [error, setError] = useState<unknown>(null);
   const current = watch("current");
+  const showInTerminal = watch("showInTerminal");
 
   useEffect(() => {
     if (!isOpen) return;
@@ -72,6 +77,9 @@ export const ExperienceFormModal = ({ isOpen, selectedExperience, onClose, suger
       skills: data.skills,
       dateInit: data.dateInit,
       current: data.current,
+      showInTerminal: data.showInTerminal,
+      // null (no omitirlo): vaciar el texto debe borrar el guardado.
+      terminalLabel: data.showInTerminal && data.terminalLabel.trim() ? data.terminalLabel.trim() : null,
       // null (no omitirlo): al marcar "actual" o vaciar la fecha, la de fin guardada debe borrarse.
       dateEnd: !data.current && data.dateEnd ? data.dateEnd : null,
     };
@@ -119,6 +127,16 @@ export const ExperienceFormModal = ({ isOpen, selectedExperience, onClose, suger
       <div>
         <Check etiqueta="Es mi trabajo actual" {...register("current")} />
       </div>
+      <div className="admin-ancho">
+        <Check etiqueta="Mostrar en la tarjeta de terminal de la portada" {...register("showInTerminal")} />
+      </div>
+      {showInTerminal && (
+        <div className="admin-ancho">
+          <Field etiqueta="Texto en el terminal" ayuda="Máximo 40 caracteres. Si lo dejas vacío se usa el área o, si falta, el rol. Se recomiendan 3 líneas en total.">
+            <Input maxLength={40} {...register("terminalLabel")} />
+          </Field>
+        </div>
+      )}
       <div className="admin-ancho">
         <Field etiqueta="Descripción de la empresa" ayuda="Opcional.">
           <Textarea rows={3} {...register("companyDescription")} />

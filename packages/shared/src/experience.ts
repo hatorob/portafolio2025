@@ -12,6 +12,9 @@ const experienceBase = z.object({
   dateInit: z.iso.date(),
   dateEnd: z.iso.date().nullish(),
   current: z.boolean(),
+  // Línea de la tarjeta de terminal de la portada: si se muestra y con qué texto (vacío = área o cargo).
+  showInTerminal: z.boolean(),
+  terminalLabel: z.string().trim().min(1).max(40).nullish(),
 });
 
 // shortcut: la regla "fin no anterior al inicio" solo se valida al crear; al editar, el servicio la comprueba
@@ -21,6 +24,7 @@ export const createExperienceSchema = experienceBase
     responsibilities: experienceBase.shape.responsibilities.default([]),
     skills: skillsSchema.default([]),
     current: z.boolean().default(false),
+    showInTerminal: z.boolean().default(false),
   })
   .refine((e) => !e.dateEnd || e.dateEnd >= e.dateInit, { path: ['dateEnd'], message: 'no puede ser anterior al inicio' });
 export type CreateExperienceInput = z.infer<typeof createExperienceSchema>;

@@ -84,7 +84,7 @@ Las listas aceptan `limit` (máximo 100, 50 por defecto), `offset`, filtros y or
 | **Sitio** (registro único) | Portada (etiqueta, titular y su parte resaltada, presentación, botones, comando del terminal, disponibilidad), cifras, las 5 secciones (visible, texto del menú, etiqueta, título, parte resaltada, subtítulo), pie, SEO (título, descripción, imagen para compartir) y color de acento (4 opciones) |
 | **Habilidades** | Grupos con nombre, orden y habilidades |
 | **Perfil** (uno solo) | Nombre, rol, bio, correo, ubicación, foto, CV (PDF) y redes. `Profile.skills` ya no se edita (la columna se conserva) |
-| **Experiencia** | Empresa, rol, área, fechas, «trabajo actual», descripción, responsabilidades (una por línea) y tecnologías |
+| **Experiencia** | Empresa, rol, área, fechas, «trabajo actual», descripción, responsabilidades (una por línea), tecnologías y, para la tarjeta de terminal de la portada, «Mostrar en el terminal» con un texto propio opcional (hasta 40 caracteres) |
 | **Proyectos** | Título, slug, descripción, impacto, tipo, prioridad, enlaces, tecnologías, imagen, fecha, publicado, destacado |
 | **Blog** | Título, slug, descripción, contenido, etiquetas, portada, fecha, publicado |
 
@@ -104,6 +104,7 @@ Cosas que conviene saber al editar:
 | Proyectos en la Home | Hasta 6 publicados por tipo; los destacados primero (`featured`), luego por `priority` ascendente (menor número, primero). El panel ordena igual |
 | Blogs en la Home | Publicados, los más nuevos primero |
 | Listados `/proyectos` y `/blogs` | Publicados, sin paginación |
+| Tarjeta de terminal de la portada | Las experiencias marcadas con «Mostrar en el terminal», de la más antigua a la más reciente; el número es su posición entre todas las experiencias y la ✓ va en la última línea. Sin ninguna marcada: la primera, una intermedia y la más reciente |
 | Iconos y colores de las habilidades | No hay: se muestran como texto |
 
 ### 5.3 Lo que NO se puede administrar (está escrito en el código)
