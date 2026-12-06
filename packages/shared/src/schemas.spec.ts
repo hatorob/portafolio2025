@@ -24,6 +24,19 @@ describe('crear', () => {
     expect(createProjectSchema.safeParse({ title: 'x', slug: 'Mi App', shortDescription: 'y' }).success).toBe(false);
   });
 
+  it('caso de estudio: opcional, con listas vacías por defecto y límites', () => {
+    const base = { title: 'x', slug: 'x', shortDescription: 'y' };
+    const key = 'projects/123e4567-e89b-42d3-a456-426614174000.png';
+    expect(createProjectSchema.parse(base)).toMatchObject({ contributions: [], results: [], gallery: [] });
+    expect(createProjectSchema.safeParse({ ...base, gallery: [{ imageKey: key, alt: 'Portada' }] }).success).toBe(true);
+    expect(createProjectSchema.safeParse({ ...base, gallery: [{ imageKey: key, alt: '' }] }).success).toBe(false);
+    expect(createProjectSchema.safeParse({ ...base, gallery: [{ imageKey: 'blogs/123e4567-e89b-42d3-a456-426614174000.png', alt: 'x' }] }).success).toBe(false);
+    expect(createProjectSchema.safeParse({ ...base, gallery: Array.from({ length: 13 }, () => ({ imageKey: key, alt: 'x' })) }).success).toBe(false);
+    expect(createProjectSchema.safeParse({ ...base, contributions: Array.from({ length: 13 }, () => 'x') }).success).toBe(false);
+    expect(createProjectSchema.safeParse({ ...base, periodStart: '2026-06-01', periodEnd: '2026-01-01' }).success).toBe(false);
+    expect(createProjectSchema.safeParse({ ...base, periodStart: '2026-06-01' }).success).toBe(true);
+  });
+
   it('rechaza una experiencia que termina antes de empezar', () => {
     const r = createExperienceSchema.safeParse({ company: 'A', role: 'B', dateInit: '2024-05-01', dateEnd: '2024-01-01' });
     expect(r.success).toBe(false);

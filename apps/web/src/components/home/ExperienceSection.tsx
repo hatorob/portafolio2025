@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { SiteSection } from '../../../core/domain/entities'
 import type { Hop } from '../../lib/home'
 import { Section, SectionHeader, StatusBlock } from '../ui'
-import { Reveal } from './Reveal'
+import { useTypewriter } from '../../hooks/useTypewriter'
 import './ExperienceSection.scss'
 
 interface Props {
@@ -25,20 +26,43 @@ export function ExperienceSection({ section, hops, status, onRetry }: Props) {
 
   const toggle = (id: string) => setOpen((prev) => { const next = new Set(prev); if (!next.delete(id)) next.add(id); return next })
 
+  // Entrada animada: la clase de estado inicial solo se aplica cuando el observer está listo; si falla, todo se ve final.
+  const raiz = useRef<HTMLDivElement>(null)
+  const [armado, setArmado] = useState(false)
+  const [visto, setVisto] = useState(false)
+  const hayRuta = status === 'ready' && hops.length > 0
+  useEffect(() => {
+    const node = raiz.current
+    if (!hayRuta || visto || !node || typeof IntersectionObserver === 'undefined') return
+    // Con la parte alta de la sección en el 80 % superior de la pantalla (no un umbral de área: una ruta alta nunca llegaría).
+    const observer = new IntersectionObserver(([e]) => { if (e?.isIntersecting) { setVisto(true); observer.disconnect() } }, { rootMargin: '0px 0px -20% 0px' })
+    observer.observe(node)
+    setArmado(true)
+    return () => observer.disconnect()
+  }, [hayRuta, visto])
+
+  const kicker = section.kicker ?? ''
+  const typed = useTypewriter([kicker], { maxMs: 800, onceKey: 'experiencia-kicker', enabled: armado && visto })
+
   if (status === 'ready' && hops.length === 0) return null
 
   return (
     <Section id="experiencia" etiqueta="titulo-experiencia">
-      <SectionHeader id="titulo-experiencia" kicker={section.kicker} titulo={section.title} subtitulo={section.subtitle} />
+      <div ref={raiz}>
+      <SectionHeader id="titulo-experiencia" kicker={kicker && (
+        <>
+          <span className="visually-hidden">{kicker}</span>
+          <span className="ruta__kicker" aria-hidden="true"><span>{kicker}</span><span>{typed.texts[0]}</span></span>
+        </>
+      )} titulo={section.title} subtitulo={section.subtitle} />
       {status !== 'ready' ? (
         <StatusBlock estado={status === 'loading' ? 'cargando' : 'error'} alReintentar={onRetry} />
       ) : (
-        <Reveal>
-          <ol className="ruta">
-            {hops.map(({ experience: e, number, period }) => {
+        <ol className={`ruta${armado ? (visto ? ' ruta--visible' : ' ruta--oculta') : ''}`} style={{ '--paso': `${Math.min(70, Math.floor(700 / hops.length))}ms` } as CSSProperties}>
+            {hops.map(({ experience: e, number, period }, i) => {
               const isOpen = open.has(e.id)
               return (
-                <li key={e.id} className="ruta__salto">
+                <li key={e.id} className="ruta__salto" style={{ '--i': i } as CSSProperties}>
                   <span className={`ruta__punto ${e.current ? 'ruta__punto--actual' : ''}`} aria-hidden="true" />
                   <button type="button" className="ruta__boton" aria-expanded={isOpen} aria-controls={`salto-${e.id}`} onClick={() => toggle(e.id)}>
                     <span className="ruta__numero">{number}</span>
@@ -48,23 +72,26 @@ export function ExperienceSection({ section, hops, status, onRetry }: Props) {
                     </span>
                     <span className={`ruta__fechas ${e.current ? 'ruta__fechas--actual' : ''}`}>{period}</span>
                   </button>
-                  {isOpen && (
-                    <div id={`salto-${e.id}`} className="ruta__detalle">
-                      {e.companyDescription && <p className="ruta__descripcion">{e.companyDescription}</p>}
-                      {e.responsibilities.length > 0 && (
-                        <ul className="ruta__lista">{e.responsibilities.map((r) => <li key={r}>{r}</li>)}</ul>
-                      )}
-                      {e.skills.length > 0 && (
-                        <ul className="ruta__etiquetas">{e.skills.map((s) => <li key={s}>{s}</li>)}</ul>
-                      )}
+                  {/* Siempre montado para poder animar el alto (0fr → 1fr); cerrado, inert lo saca del foco y de los lectores. */}
+                  <div id={`salto-${e.id}`} className={`ruta__detalle${isOpen ? ' ruta__detalle--abierto' : ''}`} {...(isOpen ? {} : ({ inert: '' } as Record<string, string>))}>
+                    <div className="ruta__interior">
+                      <div className="ruta__caja">
+                        {e.companyDescription && <p className="ruta__descripcion">{e.companyDescription}</p>}
+                        {e.responsibilities.length > 0 && (
+                          <ul className="ruta__lista">{e.responsibilities.map((r) => <li key={r}>{r}</li>)}</ul>
+                        )}
+                        {e.skills.length > 0 && (
+                          <ul className="ruta__etiquetas">{e.skills.map((s) => <li key={s}>{s}</li>)}</ul>
+                        )}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </li>
               )
             })}
-          </ol>
-        </Reveal>
+        </ol>
       )}
+      </div>
     </Section>
   )
 }

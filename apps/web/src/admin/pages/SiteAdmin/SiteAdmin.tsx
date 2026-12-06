@@ -154,6 +154,9 @@ function SiteEditor({ site }: { site: SiteContent }) {
         <div className="admin-form__campos">
           <SectionFields k="contact" register={register} />
           <div className="admin-ancho"><Field etiqueta="Texto del pie de página"><Input {...register("footerText")} /></Field></div>
+          <div className="admin-ancho"><Field etiqueta="Detalle de proyecto: título de la franja" ayuda="La invitación a contactar al final de cada proyecto."><Input {...register("projectCtaTitle")} /></Field></div>
+          <div className="admin-ancho"><Field etiqueta="Detalle de proyecto: texto"><Textarea rows={2} {...register("projectCtaText")} /></Field></div>
+          <Field etiqueta="Detalle de proyecto: botón"><Input {...register("projectCtaLabel")} /></Field>
         </div>
       </section>
 

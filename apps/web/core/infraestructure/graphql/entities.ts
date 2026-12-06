@@ -27,8 +27,10 @@ export const projectConfig: EntityConfig<Project> = {
   entity: "Project",
   plural: "projects",
   listOptionsType: "ProjectListOptions",
-  inputFields: ["title", "slug", "shortDescription", "imageKey", "demoUrl", "repoUrl", "skills", "featured", "published", "publishedAt", "type", "priority", "impact", "adminEmail"],
-  nullable: ["imageKey", "demoUrl", "repoUrl", "publishedAt", "type", "impact", "adminEmail"],
+  inputFields: ["title", "slug", "shortDescription", "imageKey", "demoUrl", "repoUrl", "skills", "featured", "published", "publishedAt", "type", "priority", "impact", "adminEmail",
+    "client", "role", "periodStart", "periodEnd", "challenge", "contributions", "results", "gallery"],
+  nullable: ["imageKey", "demoUrl", "repoUrl", "publishedAt", "type", "impact", "adminEmail", "client", "role", "periodStart", "periodEnd", "challenge"],
+  objectFields: { gallery: ["imageKey", "alt", "caption"] },
 };
 
 export const blogConfig: EntityConfig<Blog> = {

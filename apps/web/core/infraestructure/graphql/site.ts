@@ -5,6 +5,7 @@ import { SITE_SECTION_KEYS } from "../../domain/entities";
 export const SITE_INPUT_FIELDS = [
   "heroKicker", "heroAvailable", "heroAvailabilityLabel", "heroHeadline", "heroHeadlineHighlight", "heroIntro",
   "heroPrimaryCtaLabel", "heroSecondaryCtaLabel", "terminalCommand", "stats", "sections", "footerText",
+  "projectCtaTitle", "projectCtaText", "projectCtaLabel",
   "seoTitle", "seoDescription", "ogImageKey", "accent",
 ] as const satisfies readonly (keyof SiteContent)[];
 

@@ -215,6 +215,14 @@ describe('contenido por GraphQL (e2e)', () => {
       expect(site.stats).toHaveLength(4);
     });
 
+    it('los textos de la franja de contacto del detalle existen y se editan', async () => {
+      const read2 = `{ siteContent { projectCtaTitle projectCtaText projectCtaLabel } }`;
+      expect((await anon(read2)).data?.siteContent).toMatchObject({ projectCtaTitle: '¿Tienes un proyecto parecido? Hablemos.', projectCtaLabel: 'Hablemos' });
+      const edited = await admin(`mutation { updateSiteContent(input: { projectCtaLabel: "Escríbeme" }) { projectCtaLabel projectCtaTitle } }`);
+      expect(edited.data?.updateSiteContent).toMatchObject({ projectCtaLabel: 'Escríbeme', projectCtaTitle: '¿Tienes un proyecto parecido? Hablemos.' });
+      await admin(`mutation { updateSiteContent(input: { projectCtaLabel: "Hablemos" }) { id } }`);
+    });
+
     it('sin sesión no se puede editar; no existe crear ni borrar', async () => {
       expect(firstError(await anon(`mutation { updateSiteContent(input: { heroKicker: "x" }) { id } }`))?.extensions.code).toBe('UNAUTHORIZED');
       expect(firstError(await admin(`mutation { createSiteContent(input: {}) { id } }`))?.extensions.code).toBe('GRAPHQL_VALIDATION_FAILED');
@@ -287,6 +295,73 @@ describe('contenido por GraphQL (e2e)', () => {
       expect((await admin(`mutation ($id: ID!) { updateProject(id: $id, input: { impact: null }) { impact } }`, { id })).data?.updateProject.impact).toBeNull();
       expect(firstError(await admin(`mutation ($id: ID!) { updateProject(id: $id, input: { impact: "${'x'.repeat(201)}" }) { id } }`, { id }))?.extensions.code).toBe('VALIDATION_ERROR');
       await admin(`mutation ($id: ID!) { deleteProject(id: $id) { id } }`, { id });
+    });
+  });
+
+  describe('caso de estudio del proyecto', () => {
+    const KEY = 'projects/123e4567-e89b-42d3-a456-426614174000.png';
+    const KEY2 = 'projects/223e4567-e89b-42d3-a456-426614174000.png';
+    const create = `mutation ($input: CreateProjectInput!) { createProject(input: $input) { id client role periodStart periodEnd challenge contributions results gallery { imageKey alt caption } } }`;
+    const fields = `{ client periodStart periodEnd contributions results gallery { alt } }`;
+    const ids: string[] = [];
+    const base = (slug: string) => ({ title: slug, slug, shortDescription: 'x' });
+
+    it('un proyecto sin datos nuevos devuelve valores vacíos (compatibilidad con los datos actuales)', async () => {
+      const r = await admin(create, { input: { ...base('caso-vacio'), published: true } });
+      ids.push(r.data?.createProject.id);
+      expect(r.data?.createProject).toMatchObject({ client: null, role: null, periodStart: null, periodEnd: null, challenge: null, contributions: [], results: [], gallery: [] });
+    });
+
+    it('guarda ficha, reto, listas y galería ordenada; la galería se reemplaza completa y null borra el periodo', async () => {
+      const input = {
+        ...base('caso-completo'), published: true, client: 'ACME', role: 'Líder técnico', periodStart: '2026-01-05', periodEnd: '2026-09-30',
+        challenge: 'Un reto\ncon dos líneas', contributions: ['A', 'B'], results: ['40 % menos tiempo'],
+        gallery: [{ imageKey: KEY, alt: 'Portada', caption: 'Inicio' }, { imageKey: KEY2, alt: 'Detalle' }],
+      };
+      const r = await admin(create, { input });
+      ids.push(r.data?.createProject.id);
+      expect(r.data?.createProject).toMatchObject({
+        client: 'ACME', periodStart: '2026-01-05', periodEnd: '2026-09-30', contributions: ['A', 'B'],
+        gallery: [{ imageKey: KEY, alt: 'Portada', caption: 'Inicio' }, { imageKey: KEY2, alt: 'Detalle', caption: null }],
+      });
+      const id = r.data?.createProject.id as string;
+      const edit = `mutation ($id: ID!, $input: UpdateProjectInput!) { updateProject(id: $id, input: $input) ${fields} }`;
+      const swapped = await admin(edit, { id, input: { gallery: [{ imageKey: KEY2, alt: 'Solo esta' }], periodEnd: null } });
+      expect(swapped.data?.updateProject).toMatchObject({ client: 'ACME', periodStart: '2026-01-05', periodEnd: null, gallery: [{ alt: 'Solo esta' }] });
+    });
+
+    it('lectura pública solo de proyectos publicados', async () => {
+      const draft = await admin(create, { input: { ...base('caso-borrador'), client: 'Secreto' } });
+      ids.push(draft.data?.createProject.id);
+      const seen = (await anon(`{ projects { slug client } }`)).data?.projects as { slug: string }[];
+      expect(seen.map((p) => p.slug)).not.toContain('caso-borrador');
+      expect((await anon(`{ project(id: "${draft.data?.createProject.id}") { client } }`)).data?.project).toBeNull();
+    });
+
+    it('sin sesión no se pueden escribir los campos nuevos', async () => {
+      expect(firstError(await anon(`mutation { updateProject(id: "${ids[0]}", input: { client: "x" }) { id } }`))?.extensions.code).toBe('UNAUTHORIZED');
+    });
+
+    it('rechaza: clave de otra carpeta, alt vacío, más de 12 imágenes, reto largo y periodo invertido (al crear y al editar)', async () => {
+      const bad = async (extra: object, path: string) => {
+        const err = firstError(await admin(create, { input: { ...base(`malo-${path}`), ...extra } }));
+        expect(err?.extensions, path).toMatchObject({ code: 'VALIDATION_ERROR' });
+        expect(JSON.stringify(err?.extensions), path).toContain(path);
+      };
+      await bad({ gallery: [{ imageKey: 'blogs/123e4567-e89b-42d3-a456-426614174000.png', alt: 'x' }] }, 'imageKey');
+      await bad({ gallery: [{ imageKey: KEY, alt: '' }] }, 'alt');
+      await bad({ gallery: Array.from({ length: 13 }, () => ({ imageKey: KEY, alt: 'x' })) }, 'gallery');
+      await bad({ challenge: 'x'.repeat(3001) }, 'challenge');
+      await bad({ periodStart: '2026-06-01', periodEnd: '2026-01-01' }, 'periodEnd');
+      // al editar se compara contra lo guardado (aquí solo llega periodEnd)
+      const stored = await admin(create, { input: { ...base('con-inicio'), periodStart: '2026-06-01' } });
+      ids.push(stored.data?.createProject.id);
+      const err = firstError(await admin(`mutation ($id: ID!) { updateProject(id: $id, input: { periodEnd: "2026-01-01" }) { id } }`, { id: stored.data?.createProject.id }));
+      expect(err?.extensions).toMatchObject({ code: 'VALIDATION_ERROR', http: { status: 400 } });
+    });
+
+    it('limpieza', async () => {
+      for (const id of ids) await admin(`mutation ($id: ID!) { deleteProject(id: $id) { id } }`, { id });
     });
   });
 

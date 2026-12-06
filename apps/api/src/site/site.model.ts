@@ -44,6 +44,9 @@ export class SiteContent {
   @Field(() => [SiteStat]) stats!: SiteStat[];
   @Field(() => SiteSections) sections!: SiteSections;
   @Field() footerText!: string;
+  @Field() projectCtaTitle!: string;
+  @Field() projectCtaText!: string;
+  @Field() projectCtaLabel!: string;
   @Field() seoTitle!: string;
   @Field() seoDescription!: string;
   @Field(() => String, { nullable: true }) ogImageKey?: string | null;
@@ -92,6 +95,9 @@ export class UpdateSiteContentInput {
   @Field(() => [SiteStatInput], { nullable: true }) stats?: SiteStatInput[];
   @Field(() => SiteSectionsInput, { nullable: true }) sections?: SiteSectionsInput;
   @Field({ nullable: true }) footerText?: string;
+  @Field({ nullable: true }) projectCtaTitle?: string;
+  @Field({ nullable: true }) projectCtaText?: string;
+  @Field({ nullable: true }) projectCtaLabel?: string;
   @Field({ nullable: true }) seoTitle?: string;
   @Field({ nullable: true }) seoDescription?: string;
   @Field(() => String, { nullable: true }) ogImageKey?: string | null;
