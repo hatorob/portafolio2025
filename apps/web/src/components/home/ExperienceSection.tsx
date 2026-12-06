@@ -72,17 +72,20 @@ export function ExperienceSection({ section, hops, status, onRetry }: Props) {
                     </span>
                     <span className={`ruta__fechas ${e.current ? 'ruta__fechas--actual' : ''}`}>{period}</span>
                   </button>
-                  {isOpen && (
-                    <div id={`salto-${e.id}`} className="ruta__detalle">
-                      {e.companyDescription && <p className="ruta__descripcion">{e.companyDescription}</p>}
-                      {e.responsibilities.length > 0 && (
-                        <ul className="ruta__lista">{e.responsibilities.map((r) => <li key={r}>{r}</li>)}</ul>
-                      )}
-                      {e.skills.length > 0 && (
-                        <ul className="ruta__etiquetas">{e.skills.map((s) => <li key={s}>{s}</li>)}</ul>
-                      )}
+                  {/* Siempre montado para poder animar el alto (0fr → 1fr); cerrado, inert lo saca del foco y de los lectores. */}
+                  <div id={`salto-${e.id}`} className={`ruta__detalle${isOpen ? ' ruta__detalle--abierto' : ''}`} {...(isOpen ? {} : ({ inert: '' } as Record<string, string>))}>
+                    <div className="ruta__interior">
+                      <div className="ruta__caja">
+                        {e.companyDescription && <p className="ruta__descripcion">{e.companyDescription}</p>}
+                        {e.responsibilities.length > 0 && (
+                          <ul className="ruta__lista">{e.responsibilities.map((r) => <li key={r}>{r}</li>)}</ul>
+                        )}
+                        {e.skills.length > 0 && (
+                          <ul className="ruta__etiquetas">{e.skills.map((s) => <li key={s}>{s}</li>)}</ul>
+                        )}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </li>
               )
             })}
