@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react'
 import './SectionHeader.scss'
 
 /** Cabecera de sección: kicker (mono), título y subtítulo. El nivel del título lo decide quien la usa. */
 export function SectionHeader({ kicker, titulo, subtitulo, nivel = 2, id }: {
-  kicker?: string; titulo: string; subtitulo?: string; nivel?: 1 | 2 | 3; id?: string
+  kicker?: ReactNode; titulo: string; subtitulo?: string; nivel?: 1 | 2 | 3; id?: string
 }) {
   const Titulo = `h${nivel}` as 'h1' | 'h2' | 'h3'
   return (

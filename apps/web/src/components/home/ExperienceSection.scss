@@ -3,9 +3,37 @@
   flex-direction: column;
   gap: 14px;
   margin: 0;
-  padding: 0 0 0 28px;
-  border-left: 1px solid var(--color-borde-fuerte);
+  padding: 0 0 0 29px;
   list-style: none;
+  position: relative;
+
+  // La línea vertical es un pseudo-elemento para poder dibujarla con transform.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background: var(--color-borde-fuerte);
+    transform-origin: top;
+  }
+
+  &--oculta {
+    &::before { transform: scaleY(0); }
+    .ruta__salto { opacity: 0; transform: translateY(8px); }
+  }
+  &--visible {
+    &::before { transition: transform 600ms var(--ease-salida); }
+    .ruta__salto { transition: opacity var(--dur-lenta) var(--ease-salida), transform var(--dur-lenta) var(--ease-salida); transition-delay: calc(var(--i) * var(--paso)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &--oculta::before, &--oculta .ruta__salto { opacity: 1; transform: none; }
+    &--visible::before, &--visible .ruta__salto { transition: none; }
+  }
+
+  // Kicker que se escribe: la copia invisible reserva el ancho final.
+  &__kicker { display: inline-grid; > * { grid-area: 1 / 1; } > :first-child { visibility: hidden; } }
 
   &__salto { position: relative; }
 
@@ -45,7 +73,16 @@
   &__empresa { display: block; margin-top: 2px; color: var(--color-texto-apagado); font: 400 var(--texto-15) / 1.4 var(--fuente-texto); }
   &__fechas { color: var(--color-texto-apagado); font: 400 var(--texto-13) / 1.4 var(--fuente-mono); &--actual { color: var(--color-senal); } }
 
+  // Despliegue: la fila de la rejilla pasa de 0fr a 1fr; cerrado, visibility oculta el contenido al foco tras el cierre.
   &__detalle {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows var(--dur-media) var(--ease-salida), visibility 0s linear var(--dur-media);
+    &--abierto { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+  }
+  &__interior { min-height: 0; overflow: hidden; }
+  &__caja {
     margin-top: var(--espacio-2);
     padding: var(--espacio-5) var(--espacio-6) var(--espacio-5) 76px;
     border: 1px solid var(--color-borde);
