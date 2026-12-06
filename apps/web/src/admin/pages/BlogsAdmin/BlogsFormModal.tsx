@@ -1,9 +1,9 @@
 import type { Blog, CreateInput } from "../../../../core/domain/entities";
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Check, Field, Input, Textarea } from "../../../components/ui";
 import { FormDialog } from "../../components/FormDialog";
-import { TagsInput } from "../../components/TagsInput";
+import { ControlledTags } from "../../components/ControlledFields";
 import { FileField } from "../../components/FileField";
 import { useToast } from "../../components/toast-context";
 import { useCreateBlog } from "../../../hooks/blogs/useCreateBlog";
@@ -151,7 +151,7 @@ export const BlogFormsModal = ({ isOpen, selectedBlog, onClose, sugerencias }: P
       </div>
       <div className="admin-ancho">
         <Field etiqueta="Etiquetas" ayuda="Escribe y pulsa Intro o coma.">
-          <Controller control={control} name="skills" render={({ field }) => <TagsInput value={field.value ?? []} onChange={field.onChange} sugerencias={sugerencias} />} />
+          <ControlledTags control={control} name="skills" sugerencias={sugerencias} />
         </Field>
       </div>
       <div className="admin-ancho">

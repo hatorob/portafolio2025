@@ -79,14 +79,22 @@ input CreateProfileInput {
 
 input CreateProjectInput {
   adminEmail: String
+  challenge: String
+  client: String
+  contributions: [String!]
   demoUrl: String
   featured: Boolean
+  gallery: [ProjectGalleryItemInput!]
   imageKey: String
   impact: String
+  periodEnd: String
+  periodStart: String
   priority: Int
   published: Boolean
   publishedAt: String
   repoUrl: String
+  results: [String!]
+  role: String
   shortDescription: String!
   skills: [String!]
   slug: String!
@@ -197,16 +205,24 @@ type Profile {
 
 type Project {
   adminEmail: String
+  challenge: String
+  client: String
+  contributions: [String!]!
   createdAt: DateTime!
   demoUrl: String
   featured: Boolean!
+  gallery: [ProjectGalleryItem!]!
   id: ID!
   imageKey: String
   impact: String
+  periodEnd: String
+  periodStart: String
   priority: Int!
   published: Boolean!
   publishedAt: DateTime
   repoUrl: String
+  results: [String!]!
+  role: String
   shortDescription: String!
   skills: [String!]!
   slug: String!
@@ -222,6 +238,18 @@ input ProjectFilter {
   skills: [String!]
   slug: String
   type: ProjectType
+}
+
+type ProjectGalleryItem {
+  alt: String!
+  caption: String
+  imageKey: String!
+}
+
+input ProjectGalleryItemInput {
+  alt: String!
+  caption: String
+  imageKey: String!
 }
 
 input ProjectListOptions {
@@ -275,6 +303,9 @@ type SiteContent {
   heroSecondaryCtaLabel: String!
   id: Int!
   ogImageKey: String
+  projectCtaLabel: String!
+  projectCtaText: String!
+  projectCtaTitle: String!
   sections: SiteSections!
   seoDescription: String!
   seoTitle: String!
@@ -381,14 +412,22 @@ input UpdateProfileInput {
 
 input UpdateProjectInput {
   adminEmail: String
+  challenge: String
+  client: String
+  contributions: [String!]
   demoUrl: String
   featured: Boolean
+  gallery: [ProjectGalleryItemInput!]
   imageKey: String
   impact: String
+  periodEnd: String
+  periodStart: String
   priority: Int
   published: Boolean
   publishedAt: String
   repoUrl: String
+  results: [String!]
+  role: String
   shortDescription: String
   skills: [String!]
   slug: String
@@ -408,6 +447,9 @@ input UpdateSiteContentInput {
   heroPrimaryCtaLabel: String
   heroSecondaryCtaLabel: String
   ogImageKey: String
+  projectCtaLabel: String
+  projectCtaText: String
+  projectCtaTitle: String
   sections: SiteSectionsInput
   seoDescription: String
   seoTitle: String

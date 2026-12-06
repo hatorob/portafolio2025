@@ -42,7 +42,7 @@
   gap: var(--espacio-3);
   align-items: flex-start;
 
-  &__fila { display: flex; width: 100%; gap: var(--espacio-2); }
+  &__fila { display: flex; width: 100%; gap: var(--espacio-2); input { flex: 1; min-width: 0; } }
 }
 
 .archivo {
@@ -55,4 +55,39 @@
   &__vista { width: 100%; max-width: 280px; max-height: 180px; border: 1px solid var(--color-borde-fuerte); border-radius: var(--radio-md); object-fit: cover; }
   &__nombre { margin: 0; color: var(--color-texto-apagado); font-family: var(--fuente-mono); }
   input[type='file'] { color: var(--color-texto-suave); }
+}
+
+.galeria-edicion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  color: var(--color-texto-suave);
+  font: 400 var(--texto-14) / 1.4 var(--fuente-texto);
+
+  &__lista { display: flex; flex-direction: column; gap: var(--espacio-4); margin: 0; padding: 0; list-style: none; }
+  &__item {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: var(--espacio-4);
+    padding: var(--espacio-4);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-lg);
+    background: var(--color-superficie-2);
+    @media (max-width: 560px) { grid-template-columns: 1fr; }
+  }
+  &__vista { width: 100%; aspect-ratio: 16 / 10; border: 1px solid var(--color-borde-fuerte); border-radius: var(--radio-md); background: var(--color-superficie); object-fit: cover; }
+  &__campos { display: flex; flex-direction: column; gap: var(--espacio-3); min-width: 0; label { display: flex; flex-direction: column; gap: var(--espacio-1, 4px); } }
+  &__acciones { display: flex; gap: var(--espacio-2); }
+  &__agregar { display: flex; flex-direction: column; gap: var(--espacio-2); }
+}
+
+.admin-grupo {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--espacio-5) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-borde);
+
+  legend { padding: 0 var(--espacio-3) 0 0; color: var(--color-acento); font: 500 var(--texto-13) / 1.4 var(--fuente-mono); letter-spacing: 0.04em; text-transform: uppercase; }
+  .admin-form__campos { margin-top: var(--espacio-4); }
 }

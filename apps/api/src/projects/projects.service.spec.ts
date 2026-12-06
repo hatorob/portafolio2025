@@ -2,7 +2,7 @@ import type { AuthUser } from '@portafolio/shared';
 import { describe, expect, it, vi } from 'vitest';
 import type { Project } from '../generated/prisma/client.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
-import { ProjectsService, projectView, projectWhere } from './projects.service.js';
+import { assertPeriodInOrder, ProjectsService, projectView, projectWhere } from './projects.service.js';
 
 const admin: AuthUser = { id: 'u1', email: 'a@a.com', role: 'ADMIN' };
 const row = { id: 'p1', adminEmail: 'dueño@correo.com', published: false } as Project;
@@ -42,7 +42,7 @@ describe('projectView', () => {
 
 describe('ProjectsService', () => {
   const setup = () => {
-    const project = { findMany: vi.fn().mockResolvedValue([row]), findFirst: vi.fn().mockResolvedValue(row), create: vi.fn(), update: vi.fn() };
+    const project = { findMany: vi.fn().mockResolvedValue([row]), findFirst: vi.fn().mockResolvedValue(row), create: vi.fn().mockResolvedValue(row), update: vi.fn().mockResolvedValue(row), findUnique: vi.fn().mockResolvedValue(row) };
     return { project, service: new ProjectsService({ project } as unknown as PrismaService) };
   };
 
@@ -74,5 +74,37 @@ describe('ProjectsService', () => {
     expect(project.update).toHaveBeenLastCalledWith({ where: { id: 'p1' }, data: { publishedAt: null } });
     await service.update('p1', { title: 'Nuevo' });
     expect(project.update).toHaveBeenLastCalledWith({ where: { id: 'p1' }, data: { title: 'Nuevo' } });
+  });
+
+  it('create/update: el periodo llega como Date y la galería como JSON; null borra el periodo', async () => {
+    const { project, service } = setup();
+    const gallery = [{ imageKey: 'projects/123e4567-e89b-42d3-a456-426614174000.png', alt: 'Portada', caption: null }];
+    await service.update('p1', { periodStart: '2026-01-05', periodEnd: null, gallery });
+    expect(project.update).toHaveBeenLastCalledWith({ where: { id: 'p1' }, data: { periodStart: new Date('2026-01-05'), periodEnd: null, gallery } });
+    await service.create({ title: 't', slug: 's', shortDescription: 'd', skills: [], featured: false, published: false, priority: 0, contributions: [], results: [], gallery: [] });
+    expect(project.create).toHaveBeenLastCalledWith({ data: expect.objectContaining({ gallery: [], contributions: [] }) });
+  });
+
+  it('update: un periodo que termina antes de empezar se rechaza contra lo guardado', async () => {
+    const { project, service } = setup();
+    project.findUnique.mockResolvedValue({ ...row, periodStart: new Date('2026-06-01'), periodEnd: null });
+    await expect(service.update('p1', { periodEnd: '2026-01-01' })).rejects.toThrow('periodEnd');
+    expect(project.update).not.toHaveBeenCalled();
+    await expect(service.update('p1', { periodEnd: '2026-09-01' })).resolves.toBeDefined();
+  });
+});
+
+describe('projectView (caso de estudio)', () => {
+  it('un proyecto sin datos nuevos devuelve periodo nulo y galería vacía', () => {
+    expect(projectView(row, true)).toMatchObject({ periodStart: null, periodEnd: null, gallery: [] });
+  });
+  it('el periodo sale como AAAA-MM-DD', () => {
+    expect(projectView({ ...row, periodStart: new Date('2026-01-05'), periodEnd: new Date('2026-09-30') } as Project, false)).toMatchObject({ periodStart: '2026-01-05', periodEnd: '2026-09-30' });
+  });
+});
+
+describe('assertPeriodInOrder', () => {
+  it('sin una de las dos fechas no hay nada que comparar', () => {
+    expect(() => assertPeriodInOrder({ periodStart: null, periodEnd: null }, { periodEnd: '2020-01-01' })).not.toThrow();
   });
 });

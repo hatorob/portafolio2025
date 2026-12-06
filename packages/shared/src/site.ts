@@ -43,6 +43,10 @@ export const updateSiteContentSchema = z
     stats: z.array(siteStatSchema).max(4),
     sections: siteSectionsSchema,
     footerText: z.string().trim().max(300),
+    // Franja de contacto al pie del detalle de proyecto.
+    projectCtaTitle: text(120),
+    projectCtaText: z.string().trim().max(300),
+    projectCtaLabel: text(40),
     seoTitle: text(70),
     seoDescription: text(200),
     ogImageKey: storageKeySchema('site').nullable(),

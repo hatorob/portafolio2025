@@ -51,10 +51,10 @@ Ocho tablas en PostgreSQL ([`apps/api/prisma/schema.prisma`](../apps/api/prisma/
 | **User** | email (único), passwordHash (argon2id), role (`ADMIN`), lastLoginAt | Una sola cuenta, creada por el seed |
 | **RefreshToken** | userId, familyId, tokenHash, expiresAt, revokedAt, replacedById, userAgent, ip | Solo se guardan hashes; no se purgan los vencidos |
 | **Profile** | fullName, role, bio, photo, avatarKey, email, location, skills[], cv, mediaSocial `{github, linkedin, portfolio, facebook, instagram}` | `photo` y `avatarKey` coexisten (`photo` es la que se muestra) |
-| **Project** | title, slug (único), shortDescription, imageKey, demoUrl, repoUrl, skills[], featured, published, publishedAt, type (`PROFESSIONAL`/`ACADEMIC`), priority (entero), adminEmail, impact (texto corto, opcional) | `featured` pone el proyecto primero en la Home (ver §5) |
+| **Project** | title, slug (único), shortDescription, imageKey, demoUrl, repoUrl, skills[], featured, published, publishedAt, type (`PROFESSIONAL`/`ACADEMIC`), priority (entero), adminEmail, impact (texto corto, opcional), **caso de estudio** (todo opcional): client, role, periodStart/periodEnd (AAAA-MM-DD; fin vacío = en curso), challenge, contributions[], results[], gallery[] (`{ imageKey, alt, caption? }`, máx. 12, en orden, `alt` obligatorio) | `featured` pone el proyecto primero en la Home (ver §5) |
 | **Experience** | company, companyDescription, role, area, responsibilities[], skills[], dateInit, dateEnd, current | Fechas sin hora (`AAAA-MM-DD`) |
 | **Blog** | title, slug (único), shortDescription, content, coverImageKey, skills[], published, publishedAt | `content` es texto plano |
-| **SiteContent** | textos del hero, cifras (`stats`, máx. 4), secciones (`sections`: visible, navLabel, kicker, title, titleHighlight, subtitle), footerText, SEO, ogImageKey, accent | Registro único (`id = 1`, `CHECK` en la base): solo se lee y se edita. Lo carga una migración con los textos del mockup |
+| **SiteContent** | textos del hero, cifras (`stats`, máx. 4), secciones (`sections`: visible, navLabel, kicker, title, titleHighlight, subtitle), footerText, textos de la franja de contacto del detalle (projectCtaTitle, projectCtaText, projectCtaLabel), SEO, ogImageKey, accent | Registro único (`id = 1`, `CHECK` en la base): solo se lee y se edita. Lo carga una migración con los textos del mockup |
 | **SkillGroup** | name, order, items[] | Grupos de habilidades de la Home; lectura pública, escritura ADMIN. La migración crea los del mockup y «Otras» con las `Profile.skills` que no coincidan |
 
 Las imágenes y el CV se guardan como **claves** (`projects/<uuid>.png`, `profiles/<uuid>.pdf`), no como URL; la URL pública se arma como `/api/files/<clave>`.
@@ -66,7 +66,7 @@ Las listas aceptan `limit` (máximo 100, 50 por defecto), `offset`, filtros y or
 | Ruta | Qué muestra |
 |---|---|
 | `/` | «Del cable al código»: portada, cifras, experiencia, proyectos destacados, habilidades, blog y contacto. Todos los textos salen de `SiteContent` |
-| `/proyectos`, `/proyectos/:slug` | Listado con búsqueda y filtro por tecnología; detalle con imagen, impacto y enlaces |
+| `/proyectos`, `/proyectos/:slug` | Listado con búsqueda y filtro por tecnología; detalle como caso de estudio (ficha, marco de navegador, reto / qué hice / resultado, galería con visor accesible, anterior y siguiente del mismo tipo, franja de contacto). Todo se edita en el panel por secciones; el stack se muestra con nombres canónicos sin tocar los datos |
 | `/blogs`, `/blogs/:slug` | Listado y artículo (texto plano) |
 | `/login` | Acceso al panel (errores dentro del formulario) |
 | `/admin` | Inicio con conteos de proyectos, artículos y experiencias |

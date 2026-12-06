@@ -95,6 +95,16 @@ model Project {
   /// Resultado en una línea que se muestra bajo la descripción.
   impact           String?
   adminEmail       String?      @map("admin_email")
+  /// Caso de estudio: todo opcional.
+  client           String?
+  role             String?
+  periodStart      DateTime?    @map("period_start") @db.Date
+  periodEnd        DateTime?    @map("period_end") @db.Date
+  challenge        String?
+  contributions    String[]     @default([])
+  results          String[]     @default([])
+  /// [{ imageKey, alt, caption? }] en orden; validado por Zod.
+  gallery          Json         @default("[]")
   createdAt        DateTime     @default(now()) @map("created_at")
   updatedAt        DateTime     @updatedAt @map("updated_at")
 
@@ -154,6 +164,9 @@ model SiteContent {
   /// { experience, projects, skills, blog, contact }: cada una { visible, navLabel, kicker, title, subtitle }.
   sections              Json
   footerText            String   @map("footer_text")
+  projectCtaTitle       String   @default("¿Tienes un proyecto parecido? Hablemos.") @map("project_cta_title")
+  projectCtaText        String   @default("Cuéntame qué necesitas y vemos cómo puedo ayudarte.") @map("project_cta_text")
+  projectCtaLabel       String   @default("Hablemos") @map("project_cta_label")
   seoTitle              String   @map("seo_title")
   seoDescription        String   @map("seo_description")
   ogImageKey            String?  @map("og_image_key") // site/<uuid>.<ext>
