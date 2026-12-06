@@ -19,11 +19,13 @@ body {
 html, body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
-  height: 100%;
   background-color: v.$negro;
   color: v.$blanco;
 }
+
+// El recorte horizontal va solo en html (pasa al viewport). Con overflow en body y height 100% aparecía una segunda barra de desplazamiento.
+html { overflow-x: hidden; }
+body { min-height: 100%; }
 
 h1, h2, h3, h4, h5, h6, p {
     margin: 0;
