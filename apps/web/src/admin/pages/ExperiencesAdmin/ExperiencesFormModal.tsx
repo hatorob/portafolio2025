@@ -1,10 +1,9 @@
 import type { Experience, CreateInput } from "../../../../core/domain/entities";
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Check, Field, Input, Textarea } from "../../../components/ui";
 import { FormDialog } from "../../components/FormDialog";
-import { TagsInput } from "../../components/TagsInput";
-import { ListInput } from "../../components/ListInput";
+import { ControlledList, ControlledTags } from "../../components/ControlledFields";
 import { useToast } from "../../components/toast-context";
 import { useCreateExperience } from "../../../hooks/experiences/useCreateExperience";
 import { useUpdateExperience } from "../../../hooks/experiences/useUpdateExperience";
@@ -144,12 +143,12 @@ export const ExperienceFormModal = ({ isOpen, selectedExperience, onClose, suger
       </div>
       <div className="admin-ancho">
         <Field etiqueta="Responsabilidades" ayuda="Una por línea; se muestran como lista.">
-          <Controller control={control} name="responsibilities" render={({ field }) => <ListInput nombre="Responsabilidad" value={field.value ?? []} onChange={field.onChange} />} />
+          <ControlledList control={control} name="responsibilities" nombre="Responsabilidad" grupo="Responsabilidades" />
         </Field>
       </div>
       <div className="admin-ancho">
         <Field etiqueta="Tecnologías" ayuda="Escribe y pulsa Intro o coma.">
-          <Controller control={control} name="skills" render={({ field }) => <TagsInput value={field.value ?? []} onChange={field.onChange} sugerencias={sugerencias} />} />
+          <ControlledTags control={control} name="skills" sugerencias={sugerencias} />
         </Field>
       </div>
     </FormDialog>
