@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Experience } from "../../core/domain/entities";
-import { hopsOf, periodLabel, postDate, readingMinutes, splitHighlight, terminalLines } from "./home";
+import { hopsOf, isLongStat, periodLabel, postDate, readingMinutes, splitHighlight, terminalLines } from "./home";
 
 const exp = (company: string, dateInit: string, extra: Partial<Experience> = {}): Experience =>
   ({ id: company, company, role: "Ingeniero", area: null, responsibilities: [], skills: [], dateInit, dateEnd: null, current: false, createdAt: "", updatedAt: "", ...extra });
@@ -60,5 +60,13 @@ describe("splitHighlight", () => {
     expect(splitHighlight("¿Tienes un sistema? Hablemos.", "Hablemos.")).toEqual(["¿Tienes un sistema? ", "Hablemos.", ""]);
     expect(splitHighlight("Hola", "")).toEqual(["Hola", "", ""]);
     expect(splitHighlight("Hola", "adiós")).toEqual(["Hola", "", ""]);
+  });
+});
+
+describe("isLongStat", () => {
+  it("cifras cortas grandes; textos largos pequeños", () => {
+    expect(isLongStat("+8")).toBe(false);
+    expect(isLongStat("120 mil")).toBe(false);
+    expect(isLongStat("PHP · Node · React")).toBe(true);
   });
 });

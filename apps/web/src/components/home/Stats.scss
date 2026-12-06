@@ -14,5 +14,6 @@
 
   &__item { display: flex; flex-direction: column; }
   &__valor { color: var(--color-texto); font: 600 clamp(28px, 4vw, var(--texto-40)) / 1.15 var(--fuente-titulo); }
+  &__valor--texto { font-size: 24px; line-height: 1.3; }
   &__etiqueta { color: var(--color-texto-apagado); font: 400 var(--texto-15) / 1.4 var(--fuente-texto); }
 }

@@ -80,3 +80,6 @@ export const SECTION_ANCHORS: Record<SiteSectionKey, string> = {
   blog: "blog",
   contact: "contacto",
 };
+
+/** Un valor largo («PHP · Node · React») no cabe al tamaño de una cifra: se pinta más pequeño para no desalinear la fila. */
+export const isLongStat = (value: string): boolean => value.trim().length > 8;
