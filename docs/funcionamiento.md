@@ -66,7 +66,7 @@ Las listas aceptan `limit` (máximo 100, 50 por defecto), `offset`, filtros y or
 | Ruta | Qué muestra |
 |---|---|
 | `/` | «Del cable al código»: portada, cifras, experiencia, proyectos destacados, habilidades, blog y contacto. Todos los textos salen de `SiteContent` |
-| `/proyectos`, `/proyectos/:slug` | Listado con búsqueda y filtro por tecnología; detalle con imagen, impacto y enlaces |
+| `/proyectos`, `/proyectos/:slug` | Listado con búsqueda y filtro por tecnología; detalle como caso de estudio (ficha, marco de navegador, reto / qué hice / resultado, galería con visor accesible, anterior y siguiente del mismo tipo, franja de contacto). Todo se edita en el panel por secciones; el stack se muestra con nombres canónicos sin tocar los datos |
 | `/blogs`, `/blogs/:slug` | Listado y artículo (texto plano) |
 | `/login` | Acceso al panel (errores dentro del formulario) |
 | `/admin` | Inicio con conteos de proyectos, artículos y experiencias |
