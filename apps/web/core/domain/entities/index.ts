@@ -54,6 +54,10 @@ export interface Experience extends Timestamps {
   dateInit: string; // YYYY-MM-DD
   dateEnd?: string | null; // YYYY-MM-DD
   current: boolean;
+  /** Sale como línea en la tarjeta de terminal de la portada. */
+  showInTerminal: boolean;
+  /** Texto de esa línea; vacío = el área o, si falta, el cargo. */
+  terminalLabel?: string | null;
 }
 
 export interface Profile extends Timestamps {

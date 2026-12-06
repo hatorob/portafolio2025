@@ -44,15 +44,23 @@ export interface TerminalLine {
   last: boolean;
 }
 
-/** Líneas de la tarjeta de terminal: la primera experiencia, una intermedia y la más reciente, con su `area` (o el cargo). */
+/**
+ * Líneas de la tarjeta de terminal. Si el administrador marcó experiencias con «Mostrar en el terminal», salen esas
+ * (de la más antigua a la más reciente) con su texto o, si falta, el área o el cargo. Si no marcó ninguna, la primera,
+ * una intermedia y la más reciente. La última línea lleva la marca ✓.
+ */
 export function terminalLines(hops: readonly Hop[]): TerminalLine[] {
   const ascending = [...hops].reverse();
   if (ascending.length === 0) return [];
-  const picks = new Set([0, Math.floor((ascending.length - 1) / 2), ascending.length - 1]);
-  return [...picks].map((i) => {
-    const hop = ascending[i]!;
-    return { number: hop.number, text: hop.experience.area || hop.experience.role, last: i === ascending.length - 1 };
-  });
+  const chosen = ascending.filter((h) => h.experience.showInTerminal);
+  const shown = chosen.length > 0
+    ? chosen
+    : [...new Set([0, Math.floor((ascending.length - 1) / 2), ascending.length - 1])].map((i) => ascending[i]!);
+  return shown.map((hop, i) => ({
+    number: hop.number,
+    text: hop.experience.terminalLabel || hop.experience.area || hop.experience.role,
+    last: i === shown.length - 1,
+  }));
 }
 
 /** Minutos de lectura (200 palabras por minuto, mínimo 1). */

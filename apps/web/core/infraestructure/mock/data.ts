@@ -45,6 +45,7 @@ export const experiencesSeed: Experience[] = [
     dateInit: "2023-03-01",
     dateEnd: null,
     current: true,
+    showInTerminal: false,
   },
   {
     ...base(12, "2025-01-12"),
@@ -60,6 +61,7 @@ export const experiencesSeed: Experience[] = [
     dateInit: "2021-06-01",
     dateEnd: "2023-02-28",
     current: false,
+    showInTerminal: false,
   },
   {
     ...base(13, "2025-01-13"),
@@ -72,6 +74,7 @@ export const experiencesSeed: Experience[] = [
     dateInit: "2020-08-01",
     dateEnd: "2021-05-31",
     current: false,
+    showInTerminal: false,
   },
 ];
 

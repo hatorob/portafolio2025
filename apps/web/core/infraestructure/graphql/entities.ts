@@ -43,8 +43,8 @@ export const experienceConfig: EntityConfig<Experience> = {
   entity: "Experience",
   plural: "experiences",
   listOptionsType: "ExperienceListOptions",
-  inputFields: ["company", "companyDescription", "role", "area", "responsibilities", "skills", "dateInit", "dateEnd", "current"],
-  nullable: ["companyDescription", "area", "dateEnd"],
+  inputFields: ["company", "companyDescription", "role", "area", "responsibilities", "skills", "dateInit", "dateEnd", "current", "showInTerminal", "terminalLabel"],
+  nullable: ["companyDescription", "area", "dateEnd", "terminalLabel"],
 };
 
 const MEDIA_SOCIAL = ["github", "linkedin", "portfolio", "facebook", "instagram"] as const;
