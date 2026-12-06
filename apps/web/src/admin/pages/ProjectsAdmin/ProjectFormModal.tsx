@@ -1,82 +1,89 @@
-import type { Project, CreateInput } from "../../../../core/domain/entities";
+import type { CreateInput, Project } from "../../../../core/domain/entities";
 import { useEffect, useState } from "react";
-import { FormError } from "../../components/FormError";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { Check, Field, Input, Select, Textarea } from "../../../components/ui";
+import { FormDialog } from "../../components/FormDialog";
+import { TagsInput } from "../../components/TagsInput";
+import { FileField } from "../../components/FileField";
+import { useToast } from "../../components/toast-context";
 import { useCreateProject } from "../../../hooks/projects/useCreateProject";
 import { useUpdateProject } from "../../../hooks/projects/useUpdateProject";
 import { useDeleteProject } from "../../../hooks/projects/useDeleteProject";
 import { storageService } from "../../../services/storage.service";
+import { slugify } from "../../../lib/slug";
 
 type ProjectForm = {
   title: string;
   slug: string;
   shortDescription: string;
-  imageFile?: FileList;
-  imageKey?: string;
-  demoUrl?: string;
-  repoUrl?: string;
-  skills?: string;
-  type?: "PROFESSIONAL" | "ACADEMIC";
-  priority?: number;
-  featured?: boolean;
-  published?: boolean;
-  publishedAt?: string;
-  adminEmail?: string;
+  impact: string;
+  demoUrl: string;
+  repoUrl: string;
+  skills: string[];
+  type: "PROFESSIONAL" | "ACADEMIC";
+  priority: number;
+  featured: boolean;
+  published: boolean;
+  publishedAt: string;
 };
 
 type Props = {
   isOpen: boolean;
   selectedProject: Project | null;
   onClose: () => void;
+  /** Tecnologías ya usadas en otros proyectos, como sugerencias. */
+  sugerencias?: string[];
 };
 
-export const ProjectFormModal = ({ isOpen, selectedProject, onClose }: Props) => {
+const emptyForm = (p: Project | null): ProjectForm => ({
+  title: p?.title ?? "",
+  slug: p?.slug ?? "",
+  shortDescription: p?.shortDescription ?? "",
+  impact: p?.impact ?? "",
+  demoUrl: p?.demoUrl ?? "",
+  repoUrl: p?.repoUrl ?? "",
+  skills: p?.skills ?? [],
+  type: p?.type ?? "PROFESSIONAL",
+  priority: p?.priority ?? 0,
+  featured: p?.featured ?? false,
+  published: p?.published ?? false,
+  publishedAt: p?.publishedAt ? p.publishedAt.slice(0, 16) : "",
+});
+
+export const ProjectFormModal = ({ isOpen, selectedProject, onClose, sugerencias }: Props) => {
+  const toast = useToast();
   const { mutate: createProject, isPending: isCreating } = useCreateProject();
   const { mutate: updateProject, isPending: isUpdating } = useUpdateProject();
   const { mutate: deleteProject, isPending: isDeleting } = useDeleteProject();
 
-  const { register, handleSubmit, reset } = useForm<ProjectForm>();
+  const { register, handleSubmit, reset, control, watch, setValue, formState: { errors, isDirty, dirtyFields } } = useForm<ProjectForm>();
   const [error, setError] = useState<unknown>(null);
+  const [file, setFile] = useState<File | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setError(null);
-
-    reset({
-      title: selectedProject?.title ?? "",
-      slug: selectedProject?.slug ?? "",
-      shortDescription: selectedProject?.shortDescription ?? "",
-      imageKey: selectedProject?.imageKey ?? "",
-      demoUrl: selectedProject?.demoUrl ?? "",
-      repoUrl: selectedProject?.repoUrl ?? "",
-      skills: selectedProject?.skills?.join(", ") ?? "",
-      type: selectedProject?.type ?? "PROFESSIONAL",
-      priority: selectedProject?.priority ?? 0,
-      featured: selectedProject?.featured ?? false,
-      published: selectedProject?.published ?? false,
-      publishedAt: selectedProject?.publishedAt
-        ? selectedProject.publishedAt.slice(0, 16)
-        : "",
-      adminEmail: selectedProject?.adminEmail ?? "",
-    });
+    setFile(null);
+    reset(emptyForm(selectedProject));
   }, [isOpen, selectedProject, reset]);
 
-  const normalizeArray = (value?: string) => {
-    if (!value) return [];
+  // El slug se propone desde el título mientras no se haya tocado a mano (solo al crear).
+  const title = watch("title");
+  useEffect(() => {
+    if (!selectedProject && !dirtyFields.slug) setValue("slug", slugify(title ?? ""));
+  }, [title, selectedProject, dirtyFields.slug, setValue]);
 
-    return value
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
-  };
+  const finish = (mensaje: string) => { toast(mensaje); onClose(); };
 
-  const buildPayload = async (data: ProjectForm) => {
-    let imageKey = selectedProject?.imageKey || "";
-
-    const file = data.imageFile?.[0];
-
-    if (file) {
-      imageKey = await storageService.uploadProjectImage(file);
+  const onSubmit = async (data: ProjectForm) => {
+    setError(null);
+    const oldImageKey = selectedProject?.imageKey || "";
+    let imageKey = oldImageKey;
+    try {
+      if (file) imageKey = await storageService.uploadProjectImage(file);
+    } catch (e) {
+      setError(e);
+      return;
     }
 
     const payload: CreateInput<Project> = {
@@ -85,231 +92,112 @@ export const ProjectFormModal = ({ isOpen, selectedProject, onClose }: Props) =>
       shortDescription: data.shortDescription,
       imageKey,
       // null (no undefined): al editar, vaciar el campo debe borrarlo.
+      impact: data.impact || null,
       demoUrl: data.demoUrl || null,
       repoUrl: data.repoUrl || null,
-      skills: normalizeArray(data.skills),
-      type: data.type ?? "PROFESSIONAL",
+      skills: data.skills,
+      type: data.type,
       // Un campo numérico vacío llega como NaN.
-      priority: Number.isFinite(data.priority) ? (data.priority as number) : 0,
-      featured: !!data.featured,
-      published: !!data.published,
-      adminEmail: data.adminEmail || "",
+      priority: Number.isFinite(data.priority) ? data.priority : 0,
+      featured: data.featured,
+      published: data.published,
+      adminEmail: selectedProject?.adminEmail || "",
     };
-
     if (data.published) {
-      payload.publishedAt = data.publishedAt
-        ? new Date(data.publishedAt).toISOString()
-        : new Date().toISOString();
+      payload.publishedAt = data.publishedAt ? new Date(data.publishedAt).toISOString() : new Date().toISOString();
     }
 
-    return {
-      payload,
-      newImageUploaded: !!file,
-      oldImageKey: selectedProject?.imageKey || "",
-      uploadedKeys: file ? [imageKey] : [],
-    };
-  };
-
-  const onSubmit = async (data: ProjectForm) => {
-    setError(null);
-    let built: Awaited<ReturnType<typeof buildPayload>>;
-    try {
-      built = await buildPayload(data);
-    } catch (e) {
-      setError(e);
-      return;
-    }
-    const { payload, newImageUploaded, oldImageKey, uploadedKeys } = built;
     // Si no se pudo guardar, lo recién subido quedaría huérfano en el servidor.
     const onError = (e: unknown) => {
       setError(e);
-      uploadedKeys.forEach((key) => void storageService.removeFileQuietly(key));
+      if (file) void storageService.removeFileQuietly(imageKey);
     };
 
     if (selectedProject) {
-      updateProject(
-        {
-          id: selectedProject.id,
-          payload,
+      updateProject({ id: selectedProject.id, payload }, {
+        onError,
+        onSuccess: async () => {
+          if (file && oldImageKey) await storageService.removeFileQuietly(oldImageKey);
+          finish("Proyecto guardado");
         },
-        {
-          onError,
-          onSuccess: async () => {
-            if (newImageUploaded && oldImageKey) {
-              await storageService.removeFileQuietly(oldImageKey);
-            }
-
-            onClose();
-          },
-        }
-      );
-
+      });
       return;
     }
-
-    createProject(payload, {
-      onSuccess: onClose,
-      onError,
-    });
+    createProject(payload, { onSuccess: () => finish("Proyecto creado"), onError });
   };
 
   const handleDelete = () => {
     if (!selectedProject) return;
-
     deleteProject(selectedProject.id, {
       onError: setError,
       onSuccess: async () => {
-        if (selectedProject.imageKey) {
-          await storageService.removeFileQuietly(selectedProject.imageKey);
-        }
-
-        onClose();
+        if (selectedProject.imageKey) await storageService.removeFileQuietly(selectedProject.imageKey);
+        finish("Proyecto eliminado");
       },
     });
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.4)",
-        display: "grid",
-        placeItems: "center",
-        zIndex: 999,
-      }}
+    <FormDialog
+      abierto={isOpen}
+      titulo={selectedProject ? "Editar proyecto" : "Crear proyecto"}
+      alCerrar={onClose}
+      alEnviar={handleSubmit(onSubmit)}
+      sucio={isDirty || !!file}
+      guardando={isCreating || isUpdating}
+      error={error}
+      alEliminar={selectedProject ? handleDelete : undefined}
+      eliminando={isDeleting}
+      queEliminar={selectedProject ? `el proyecto «${selectedProject.title}»` : undefined}
     >
-      <div
-        className="container-form"
-        style={{
-          background: "#fff",
-          padding: "20px",
-          maxWidth: "90%",
-          maxHeight: "90vh",
-          overflow: "auto",
-        }}
-      >
-        <h2>{selectedProject ? "Editar proyecto" : "Crear proyecto"}</h2>
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="form">
-            <div className="form-items form-fields">
-              <div>
-                <label>Título</label>
-                <input type="text" {...register("title", { required: true })} />
-              </div>
-
-              <div>
-                <label>Slug</label>
-                <input type="text" {...register("slug", { required: true })} />
-              </div>
-
-              <div>
-                <label>Demo URL</label>
-                <input type="url" {...register("demoUrl")} />
-              </div>
-
-              <div>
-                <label>Repo URL</label>
-                <input type="url" {...register("repoUrl")} />
-              </div>
-
-              <div>
-                <label>Skills separadas por coma</label>
-                <input type="text" {...register("skills")} />
-              </div>
-
-              <div>
-                <label>Tipo</label>
-                <select {...register("type", { required: true })}>
-                  <option value="PROFESSIONAL">Profesional</option>
-                  <option value="ACADEMIC">Académico</option>
-                </select>
-              </div>
-
-              <div>
-                <label>Prioridad</label>
-                <input
-                  type="number"
-                  {...register("priority", { valueAsNumber: true })}
-                />
-              </div>
-              
-              <div>
-                <label>Fecha publicación</label>
-                <input type="datetime-local" {...register("publishedAt")} />
-              </div>
-
-              <div>
-                <label>
-                  <input type="checkbox" {...register("featured")} />
-                  Destacado
-                </label>
-              </div>
-
-              <div>
-                <label>
-                  <input type="checkbox" {...register("published")} />
-                  Publicado
-                </label>
-              </div>
-
-              {/* <div>
-                <label>Admin email</label>
-                <input type="email" {...register("adminEmail")} />
-              </div> */}
-
-            </div>
-
-            <div className="form-fields txt">
-              <div>
-                <label>Descripción corta</label>
-                <textarea rows={5} {...register("shortDescription", { required: true })} />
-              </div>
-
-              <div>
-                <label>Imagen del proyecto</label>
-                <input type="file" accept="image/*" {...register("imageFile")} />
-              </div>
-
-              {selectedProject?.imageKey && (
-                <small>Imagen actual: {selectedProject.imageKey}</small>
-              )}
-            </div>
-
-            <FormError error={error} />
-
-            <div style={{ marginTop: "16px", display: "flex", gap: "8px" }}>
-              <button type="submit" disabled={isCreating || isUpdating}>
-                {selectedProject
-                  ? isUpdating
-                    ? "Actualizando..."
-                    : "Actualizar"
-                  : isCreating
-                  ? "Creando..."
-                  : "Crear"}
-              </button>
-
-              <button type="button" onClick={onClose}>
-                Cancelar
-              </button>
-
-              {selectedProject && (
-                <button type="button" onClick={handleDelete} disabled={isDeleting}>
-                  {isDeleting ? "Eliminando..." : "Eliminar"}
-                </button>
-              )}
-            </div>
-
-          </div>
-
-
-          
-
-        </form>
+      <Field etiqueta="Título" requerido error={errors.title && "Escribe un título"}>
+        <Input {...register("title", { required: true })} />
+      </Field>
+      <Field etiqueta="Dirección (slug)" requerido ayuda="Se genera desde el título; puedes cambiarla. Solo minúsculas, números y guiones." error={errors.slug && "Escribe una dirección válida"}>
+        <Input {...register("slug", { required: true, pattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/ })} />
+      </Field>
+      <div className="admin-ancho">
+        <Field etiqueta="Descripción corta" requerido error={errors.shortDescription && "Escribe una descripción"}>
+          <Textarea rows={3} {...register("shortDescription", { required: true })} />
+        </Field>
       </div>
-    </div>
+      <div className="admin-ancho">
+        <Field etiqueta="Impacto" ayuda="Una frase con el resultado (se muestra destacada en la tarjeta). Opcional.">
+          <Input {...register("impact")} />
+        </Field>
+      </div>
+      <Field etiqueta="Tipo">
+        <Select {...register("type")}>
+          <option value="PROFESSIONAL">Profesional</option>
+          <option value="ACADEMIC">Académico</option>
+        </Select>
+      </Field>
+      <Field etiqueta="Prioridad" ayuda="Menor número, aparece antes.">
+        <Input type="number" {...register("priority", { valueAsNumber: true })} />
+      </Field>
+      <Field etiqueta="Demo (URL)">
+        <Input type="url" {...register("demoUrl")} />
+      </Field>
+      <Field etiqueta="Repositorio (URL)">
+        <Input type="url" {...register("repoUrl")} />
+      </Field>
+      <div className="admin-ancho">
+        <Field etiqueta="Tecnologías" ayuda="Escribe y pulsa Intro o coma.">
+          <Controller control={control} name="skills" render={({ field }) => <TagsInput value={field.value ?? []} onChange={field.onChange} sugerencias={sugerencias} />} />
+        </Field>
+      </div>
+      <div className="admin-ancho">
+        <Field etiqueta="Imagen del proyecto" ayuda="Si eliges una nueva, reemplaza a la actual al guardar.">
+          <FileField actual={selectedProject?.imageKey} file={file} onFile={setFile} accept="image/*" />
+        </Field>
+      </div>
+      <Field etiqueta="Fecha de publicación" ayuda="Si queda vacía y está publicado, se usa la fecha de hoy.">
+        <Input type="datetime-local" {...register("publishedAt")} />
+      </Field>
+      <div className="admin-ancho">
+        <Check etiqueta="Publicado (visible en el sitio)" {...register("published")} />
+        <Check etiqueta="Destacado en la portada" {...register("featured")} />
+      </div>
+    </FormDialog>
   );
 };

@@ -1,104 +1,49 @@
 import type { Blog } from "../../../../core/domain/entities";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Button, StatusBlock } from "../../../components/ui";
+import { PageHeader } from "../../components/PageHeader";
+import { EntityRow } from "../../components/EntityRow";
 import { useBlogs } from "../../../hooks/blogs/useBlogs";
-import { useStorageUrl } from "../../../hooks/storage/useStorageUrl";
 import { BlogFormsModal } from "./BlogsFormModal";
-
-const BlogCard = ({ blog, onClick }: { blog: Blog; onClick: () => void }) => {
-  const imageUrl = useStorageUrl(blog.coverImageKey);
-
-  return (
-    <div
-      onClick={onClick}
-      style={{
-        border: "1px solid #ccc",
-        padding: "12px",
-        marginBottom: "10px",
-        cursor: "pointer",
-        display: "flex",
-        flexDirection: "column"
-      }}
-    >
-      {imageUrl && (
-        <img
-          src={imageUrl}
-          alt={blog.title}
-          style={{ width: "100%", height: "80px", objectFit: "cover" }}
-        />
-      )}
-
-      <h3>{blog.title}</h3>
-      <p>{blog.shortDescription}</p>
-
-      <small>
-        Slug: {blog.slug} | {blog.published ? "Publicado" : "Borrador"}
-      </small>
-    </div>
-  );
-};
+import "../../components/admin.scss";
 
 export const BlogsAdmin = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedBlog, setSelectedBlog] = useState<Blog | null>(null);
-
   const { data: blogs = [], isLoading, error } = useBlogs();
 
-  const sortedBlogs = [...blogs].sort((a, b) => {
-    const dateA = new Date(a.publishedAt || a.createdAt).getTime();
-    const dateB = new Date(b.publishedAt || b.createdAt).getTime();
+  const sorted = useMemo(
+    () => [...blogs].sort((a, b) => new Date(b.publishedAt || b.createdAt).getTime() - new Date(a.publishedAt || a.createdAt).getTime()),
+    [blogs],
+  );
+  const sugerencias = useMemo(() => [...new Set(blogs.flatMap((b) => b.skills ?? []))].sort(), [blogs]);
 
-    return dateB - dateA;
-  });
-
-  const openCreateModal = () => {
-    setSelectedBlog(null);
-    setIsModalOpen(true);
-  };
-
-  const openEditModal = (blog: Blog) => {
-    setSelectedBlog(blog);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setSelectedBlog(null);
-    setIsModalOpen(false);
-  };
-
-  if (isLoading) return <p>Cargando blogs...</p>;
-  if (error) return <p>Error cargando blogs</p>;
+  const open = (blog: Blog | null) => { setSelectedBlog(blog); setIsModalOpen(true); };
+  const close = () => { setSelectedBlog(null); setIsModalOpen(false); };
 
   return (
-    <div>
-      <h1>Blogs</h1>
+    <>
+      <PageHeader titulo="Blog" descripcion="Los artículos de /blog. Los borradores no se ven en el sitio." accion={<Button onClick={() => open(null)}>Crear artículo</Button>} />
 
-      <button onClick={openCreateModal}>Crear blog</button>
+      {isLoading && <StatusBlock estado="cargando" />}
+      {error && <StatusBlock estado="error" mensaje="No se pudieron cargar los artículos." />}
+      {!isLoading && !error && sorted.length === 0 && <StatusBlock estado="vacio" mensaje="Aún no hay artículos. Crea el primero." />}
 
-      <hr />
+      {sorted.length > 0 && (
+        <ul className="admin-lista">
+          {sorted.map((b) => (
+            <EntityRow
+              key={b.id}
+              titulo={b.title}
+              meta={`/${b.slug}`}
+              estados={[b.published ? { texto: "Publicado", tono: "senal" } : { texto: "Borrador", tono: "aviso" }]}
+              alEditar={() => open(b)}
+            />
+          ))}
+        </ul>
+      )}
 
-      {sortedBlogs.length === 0 && <p>No hay blogs creados.</p>}
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4,1fr)",
-          gap: "2rem"
-        }}
-      >
-        {sortedBlogs.map((blog) => (
-          <BlogCard
-            key={blog.id}
-            blog={blog}
-            onClick={() => openEditModal(blog)}
-          />
-        ))}
-      </div>
-
-      <BlogFormsModal
-        isOpen={isModalOpen}
-        selectedBlog={selectedBlog}
-        onClose={closeModal}
-      />
-    </div>
+      <BlogFormsModal isOpen={isModalOpen} selectedBlog={selectedBlog} onClose={close} sugerencias={sugerencias} />
+    </>
   );
 };

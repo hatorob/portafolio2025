@@ -1,0 +1,97 @@
+.portada {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-divisor);
+
+  &__malla { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
+  &__linea { stroke: var(--color-borde); stroke-width: 1; }
+  &__ruta { stroke: var(--color-acento); stroke-width: 1.5; opacity: 0.7; }
+  &__nodo { fill: #2a3a52; &--ruta { fill: var(--color-acento); } }
+
+  &__contenido {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-16);
+    max-width: calc(var(--contenedor) + 2 * var(--contenedor-lateral));
+    margin: 0 auto;
+    padding: var(--espacio-24) var(--contenedor-lateral) 88px;
+    @media (max-width: 640px) { padding: var(--espacio-12) var(--espacio-5); gap: var(--espacio-10); }
+  }
+
+  &__texto { display: flex; flex: 1 1 520px; flex-direction: column; gap: var(--espacio-6); min-width: 0; }
+
+  &__estado { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espacio-3); }
+  &__punto { width: 8px; height: 8px; border-radius: 50%; background: var(--color-senal); box-shadow: 0 0 10px var(--color-senal); }
+  &__lugar { color: var(--color-texto-apagado); font: 400 var(--texto-13) / 1.4 var(--fuente-mono); }
+
+  &__kicker { margin: 0; color: var(--color-acento); font: 400 var(--texto-15) / 1.4 var(--fuente-mono); }
+
+  &__nombre {
+    margin: 0;
+    color: var(--color-texto);
+    font: 700 clamp(40px, 8vw, var(--texto-72)) / 1.02 var(--fuente-titulo);
+    letter-spacing: -0.03em;
+  }
+
+  &__titular {
+    max-width: 620px;
+    margin: 0;
+    color: var(--color-texto);
+    font: 500 clamp(22px, 3.4vw, var(--texto-30)) / 1.25 var(--fuente-titulo);
+  }
+  &__resalte { color: var(--color-acento); }
+
+  &__intro { max-width: 580px; margin: 0; color: var(--color-texto-apagado); font: 400 var(--texto-18) / 1.6 var(--fuente-texto); }
+
+  &__botones { display: flex; flex-wrap: wrap; gap: var(--espacio-3); margin-top: var(--espacio-2); }
+
+  &__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-5);
+    margin-top: var(--espacio-2);
+    font: 400 var(--texto-14) / 1.4 var(--fuente-mono);
+
+    a { color: var(--color-texto-apagado); text-decoration: none; transition: color var(--transicion-rapida); &:hover { color: var(--color-acento); } }
+  }
+
+  &__foto { position: relative; display: flex; flex: 1 1 380px; justify-content: center; min-width: 0; }
+
+  &__marco {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-3xl);
+    background: linear-gradient(180deg, #121b2b 0%, #0b111c 100%);
+    // El único resplandor del sitio, como pide el sistema visual.
+    box-shadow: 0 0 0 1px rgb(45 212 240 / 25%), 0 30px 80px -20px rgb(45 212 240 / 35%);
+
+    img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+    svg { width: 78%; fill: #1c2738; opacity: 0.9; }
+  }
+
+  &__terminal {
+    position: absolute;
+    bottom: 36px;
+    left: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-lg);
+    background: var(--color-superficie);
+    box-shadow: 0 20px 40px -10px rgb(0 0 0 / 60%);
+    color: var(--color-texto);
+    font: 400 var(--texto-12) / 1.7 var(--fuente-mono);
+    @media (min-width: 900px) { left: -28px; }
+  }
+  &__comando { color: var(--color-texto-apagado); }
+  &__numero { color: var(--color-texto-apagado); &--actual { color: var(--color-acento); } }
+  &__ok { color: var(--color-senal); }
+}

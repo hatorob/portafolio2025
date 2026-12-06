@@ -1,0 +1,11 @@
+.ui-seccion {
+  scroll-margin-top: 72px; // la cabecera fija no tapa el título al saltar a un ancla
+  padding: var(--espacio-24) 0;
+
+  &__contenedor {
+    max-width: calc(var(--contenedor) + 2 * var(--contenedor-lateral));
+    margin: 0 auto;
+    padding: 0 var(--contenedor-lateral);
+    @media (max-width: 640px) { padding: 0 var(--espacio-5); }
+  }
+}

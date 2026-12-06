@@ -1,0 +1,13 @@
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--transicion), transform var(--transicion);
+
+  &--visible { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

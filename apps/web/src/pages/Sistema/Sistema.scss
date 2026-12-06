@@ -1,0 +1,9 @@
+.sistema {
+  min-height: 100vh;
+  background: var(--color-fondo);
+
+  &__fila { display: flex; flex-wrap: wrap; gap: var(--espacio-3); &--grande { gap: var(--espacio-4); } }
+  &__aparte { margin-top: var(--espacio-8); p { margin: 0; } }
+  &__formulario { display: grid; gap: var(--espacio-5); max-width: 480px; }
+  &__columna { display: grid; gap: var(--espacio-4); }
+}

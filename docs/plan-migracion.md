@@ -136,7 +136,7 @@ Seis pasos, cada uno con su commit:
 
 - Caddy solo ve el `web` (alias `portafolio-web`, puerto 80); el nginx del web reenvía `/api` a la API, que vive solo en la red `interna`. El navegador ve un único origen (la cookie es `SameSite=Strict`).
 - nginx pasa `X-Forwarded-For` tal como lo arma Caddy (sin añadir su IP): la API usa `trust proxy = 1` y limita el login por IP. **Si se cambia a Cloudflare Tunnel hay que revisar esa cadena.**
-- La CSP permite Google Fonts (lo que carga `index.html`); alojar las fuentes en el repo es una mejora pendiente (`shortcut:` en `apps/web/security-headers.conf`).
+- La CSP ya no permite Google Fonts: las fuentes están alojadas (@fontsource) desde el rediseño.
 - Sin versionado (release-please): las imágenes llevan el `sha` y `main`.
 - El job `humo` bloquea la publicación: `docker` depende de él.
 

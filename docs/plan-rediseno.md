@@ -119,7 +119,7 @@ Todo **aditivo**: una versión nueva de la API convive con la web vieja, así `m
 
 | # | Tema | Decisión |
 |---|---|---|
-| 1 | Ramas | Una rama por fase (`feat/rediseno-1-sistema` … `5-pulido`), subirlas para abrir cada PR. **Nunca `main`**; el merge lo hace el dueño |
+| 1 | Ramas | Una rama por fase (`feat/rediseno-1-sistema` … `5-pulido`), **creadas desde `develop`** con `--no-track`. **Nunca `main`**; el merge lo hace el dueño |
 | 2 | Mockup | Se mueve a `docs/mockup/` y se sube al repo |
 | 3 | Marca | Todo según el mockup, **salvo la marca, que no se pierde**: `LOGO.svg` en el header y `marca.png` en el pie (solo existe en PNG; se usa tal cual) |
 | 4 | Borde de controles | Se aprueba el cambio sobre el mockup: `--color-borde-control: #5B6B84` para campos, botón secundario, selector y punto de salto inactivo. `#36465F` queda para lo decorativo |
@@ -169,3 +169,30 @@ Todo **aditivo**: una versión nueva de la API convive con la web vieja, así `m
 - **La migración con datos reales** es lo más delicado: se prueba en CI con un perfil de ejemplo, pero no con tus datos reales.
 - **Los e2e y los Dockerfile** siguen sin haberse visto fallar o pasar en una máquina distinta a CI hasta que corran.
 - **El diseño sale de leer un mockup**, no de verlo renderizado por mí: la fidelidad visual la valida tu ojo, fase a fase.
+
+## 11. Fase 2 implementada (API)
+
+Rama `feat/rediseno-2-api`, desde `develop`. Todo aditivo.
+
+- **Shared:** `site.ts` (`updateSiteContentSchema`, `createSkillGroupSchema`, `updateSkillGroupSchema`, `ACCENTS`), `Project.impact` (máx. 200) y carpeta de subida `site`.
+- **Prisma y migraciones:** `…_rediseno_estructura` (tablas, `impact` y `CHECK (id = 1)`), `…_rediseno_datos_sitio` (textos del mockup, `ON CONFLICT DO NOTHING`) y `…_rediseno_datos_habilidades` (4 grupos + «Otras», solo si no hay grupos; compara sin mayúsculas ni signos).
+- **GraphQL:** `siteContent` (público) y `updateSiteContent` (ADMIN); `skillGroups` (público) y `createSkillGroup`/`updateSkillGroup`/`deleteSkillGroup` (ADMIN); `impact` en `Project`. No hay crear ni borrar `SiteContent`.
+- **Desviación del plan:** cada sección lleva además `titleHighlight` (el mockup resalta «Hablemos.» en el título de contacto). El texto de contacto vive en `sections.contact` (kicker = nota, title = titular, subtitle = texto), sin columnas aparte.
+- **Convención de los textos iniciales:** los prefijos de terminal (`$ `, `// `) van guardados en el texto; los puntos `●` los pinta la web.
+- **Textos que no estaban en el mockup:** `seoTitle`, `seoDescription` y los subtítulos vacíos de proyectos, habilidades y blog; hay que revisarlos desde el panel.
+- **Pruebas:** unitarias y e2e (permisos, validación, registro único, `impact`); `scripts/probar-migracion-habilidades.sh` en el job `e2e` del CI (base con perfiles reales, idempotencia y base sin perfiles). Nada de esto corre en el PC del dueño.
+
+## 12. Fases 3 a 5 implementadas (web)
+
+Rama `feat/rediseno-3-5-web`, desde `develop`.
+
+- **Datos:** entidades, repositorios (GraphQL y mock), casos de uso y hooks de `SiteContent` y `SkillGroup`. `["site"]` se mantiene fresco 5 minutos; las mutaciones refrescan su clave.
+- **Sistema visual:** tokens en `_tokens.scss`, fuentes locales (sin Google Fonts ni su CSP), componentes `ui/` (Button, Chip, Pill, Card, Section, Field/Input/Textarea/Select/Check, Modal con `<dialog>`, StatusBlock, Toast).
+- **Público:** Home «Del cable al código», proyectos, blog, artículo, detalle, login y 404 con el sistema; enlace «Saltar al contenido», un `h1` por página, `fetchpriority` en la foto de la portada y el resto de imágenes diferidas.
+- **Acento y SEO:** `SiteTheme` aplica el acento y la cabecera desde `SiteContent`; el último acento se recuerda en el navegador.
+- **Panel:** barra lateral, inicio con conteos, listas como filas con estado visible, `FormDialog` (cambios sin guardar, eliminar con confirmación), campos con etiqueta, ayuda y error, tecnologías como etiquetas, responsabilidades como lista, vista previa de imágenes, slug autogenerado y avisos. Páginas nuevas `Sitio` y `Habilidades`. `Profile.skills` sale del formulario.
+- **Desviaciones:** sin Tailwind (los estilos usan los tokens). El orden de habilidades se cambia con ↑ ↓, no arrastrando.
+- **Limpieza:** borrados Navbar, Footer, Cards, FloatingSocialLinks, Skills, `useOnView`, `ProfileStore` y `pages/Experiences`.
+- **Pruebas:** tokens/acento, `home.ts`, `slug.ts`, documentos GraphQL de `site`, Home y páginas públicas, y regresión del borrado.
+- **Sin verificar:** el aspecto en pantalla, los 375 px y el teclado del panel; ver [`funcionamiento.md`](funcionamiento.md) §8.
+

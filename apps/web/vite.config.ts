@@ -11,6 +11,6 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: { proxy: { '/api': { target: env.VITE_DEV_API ?? 'http://localhost:3000', changeOrigin: true } } },
     // Pruebas de la lógica (cliente de la API, repositorios): sin navegador, con fetch simulado.
-    test: { include: ['core/**/*.test.ts', 'src/**/*.test.ts'], environment: 'node' },
+    test: { include: ['core/**/*.test.ts', 'src/**/*.test.{ts,tsx}'], environment: 'node' },
   }
 })

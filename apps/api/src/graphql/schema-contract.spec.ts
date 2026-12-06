@@ -7,6 +7,8 @@ import { BlogsResolver } from '../blogs/blogs.resolver.js';
 import { ExperiencesResolver } from '../experiences/experiences.resolver.js';
 import { ProfileResolver } from '../profile/profile.resolver.js';
 import { ProjectsResolver } from '../projects/projects.resolver.js';
+import { SiteResolver } from '../site/site.resolver.js';
+import { SkillGroupsResolver } from '../skill-groups/skill-groups.resolver.js';
 
 // Vitest puede cargar `graphql` como ESM mientras @nestjs/graphql usa la copia CJS, y graphql-js se niega a mezclarlas.
 // Con require se obtiene la misma copia que usa Nest.
@@ -22,7 +24,7 @@ describe('contrato GraphQL (schema.graphql)', () => {
   it('coincide con el esquema que construyen los resolvers', async () => {
     const app = await NestFactory.create(GraphQLSchemaBuilderModule, { logger: false });
     await app.init();
-    const schema = await app.get(GraphQLSchemaFactory).create([ProjectsResolver, BlogsResolver, ExperiencesResolver, ProfileResolver]);
+    const schema = await app.get(GraphQLSchemaFactory).create([ProjectsResolver, BlogsResolver, ExperiencesResolver, ProfileResolver, SiteResolver, SkillGroupsResolver]);
     const current = HEADER + printSchema(lexicographicSortSchema(schema)) + '\n';
 
     if (process.env.UPDATE_SCHEMA) writeFileSync(SCHEMA_FILE, current);

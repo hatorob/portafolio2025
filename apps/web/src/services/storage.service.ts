@@ -5,6 +5,7 @@ export const storageService = {
   uploadProjectImage: (file: File) => container.storage.upload("projects", file),
   uploadProfileImage: (file: File) => container.storage.upload("profiles", file),
   uploadBlogImage: (file: File) => container.storage.upload("blogs", file),
+  uploadSiteImage: (file: File) => container.storage.upload("site", file),
   getFileUrl: (path: string) => container.storage.getUrl(path),
   removeFile: (path: string) => container.storage.remove(path),
   /** Limpieza de archivos que ya no se usan: si falla, el usuario no puede hacer nada, así que no debe bloquear ni romper el guardado. */
