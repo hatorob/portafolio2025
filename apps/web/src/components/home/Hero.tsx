@@ -1,5 +1,6 @@
 import type { Profile, SiteContent } from '../../../core/domain/entities'
 import type { TerminalLine } from '../../lib/home'
+import { useTypewriter } from '../../hooks/useTypewriter'
 import { Button, Pill } from '../ui'
 import './Hero.scss'
 
@@ -18,6 +19,22 @@ export function Hero({ site, profile, photoUrl, cvUrl, terminal }: Props) {
   const social = profile?.mediaSocial
   // La foto con prioridad alta: es lo más grande de la primera pantalla. React 18 no conoce fetchPriority, pasa el atributo en minúsculas.
   const priority = { fetchpriority: 'high' } as Record<string, string>
+
+  // Línea 0: el comando; después, una por salto. Se escribe una sola vez por carga de página.
+  const lines = [site.terminalCommand, ...terminal.map((l) => l.text)]
+  const typed = useTypewriter(lines, { onceKey: 'hero-terminal' })
+  const rows = (texts: string[], cursor: number, complete: boolean) => (
+    <>
+      <div className="portada__comando">{texts[0]}{cursor === 0 && <span className="portada__cursor" />}</div>
+      {terminal.map((l, i) => (
+        <div key={l.number} className={i + 1 > cursor ? 'portada__fila--oculta' : undefined}>
+          <span className={l.last ? 'portada__numero portada__numero--actual' : 'portada__numero'}>{l.number}</span> {texts[i + 1]}
+          {cursor === i + 1 && <span className="portada__cursor" />}
+          {l.last && complete && <span className="portada__ok"> ✓</span>}
+        </div>
+      ))}
+    </>
+  )
 
   return (
     <section id="inicio" className="portada" aria-label="Presentación">
@@ -61,14 +78,17 @@ export function Hero({ site, profile, photoUrl, cvUrl, terminal }: Props) {
               : <svg aria-hidden="true" viewBox="0 0 200 220"><circle cx="100" cy="78" r="44" /><path d="M20 220 C24 150 60 128 100 128 C140 128 176 150 180 220 Z" /></svg>}
           </div>
           {terminal.length > 0 && (
-            <div className="portada__terminal" aria-hidden="true">
-              <div className="portada__comando">{site.terminalCommand}</div>
-              {terminal.map((l) => (
-                <div key={l.number}>
-                  <span className={l.last ? 'portada__numero portada__numero--actual' : 'portada__numero'}>{l.number}</span> {l.text}
-                  {l.last && <span className="portada__ok"> ✓</span>}
-                </div>
-              ))}
+            <div className="portada__terminal">
+              {/* Para lectores de pantalla: el texto completo desde el primer render. La capa animada es solo decoración. */}
+              <div className="visually-hidden">
+                <p>{site.terminalCommand}</p>
+                {terminal.map((l) => <p key={l.number}>{l.number} {l.text}{l.last ? ' ✓' : ''}</p>)}
+              </div>
+              <div className="portada__pantalla" aria-hidden="true">
+                {/* Copia invisible con el texto final: reserva el tamaño para que escribir no mueva el diseño. */}
+                <div className="portada__reserva">{rows(lines, -1, true)}</div>
+                <div>{rows(typed.texts, typed.active, typed.done)}</div>
+              </div>
             </div>
           )}
         </div>
