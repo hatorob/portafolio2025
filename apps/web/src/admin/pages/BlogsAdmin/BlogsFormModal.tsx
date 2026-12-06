@@ -11,6 +11,7 @@ import { useUpdateBlog } from "../../../hooks/blogs/useUpdateBlog";
 import { useDeleteBlog } from "../../../hooks/blogs/useDeleteBlog";
 import { storageService } from "../../../services/storage.service";
 import { slugify } from "../../../lib/slug";
+import { toLocalInput } from "../../../lib/fechas";
 
 type BlogForm = {
   title: string;
@@ -37,7 +38,7 @@ const emptyForm = (b: Blog | null): BlogForm => ({
   content: b?.content ?? "",
   skills: b?.skills ?? [],
   published: b?.published ?? false,
-  publishedAt: b?.publishedAt ? b.publishedAt.slice(0, 16) : "",
+  publishedAt: toLocalInput(b?.publishedAt),
 });
 
 export const BlogFormsModal = ({ isOpen, selectedBlog, onClose, sugerencias }: Props) => {

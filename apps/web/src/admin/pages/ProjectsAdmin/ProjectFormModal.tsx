@@ -11,6 +11,7 @@ import { useUpdateProject } from "../../../hooks/projects/useUpdateProject";
 import { useDeleteProject } from "../../../hooks/projects/useDeleteProject";
 import { storageService } from "../../../services/storage.service";
 import { slugify } from "../../../lib/slug";
+import { toLocalInput } from "../../../lib/fechas";
 
 type ProjectForm = {
   title: string;
@@ -47,7 +48,7 @@ const emptyForm = (p: Project | null): ProjectForm => ({
   priority: p?.priority ?? 0,
   featured: p?.featured ?? false,
   published: p?.published ?? false,
-  publishedAt: p?.publishedAt ? p.publishedAt.slice(0, 16) : "",
+  publishedAt: toLocalInput(p?.publishedAt),
 });
 
 export const ProjectFormModal = ({ isOpen, selectedProject, onClose, sugerencias }: Props) => {

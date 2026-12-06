@@ -1,6 +1,6 @@
 .ui-seccion {
   scroll-margin-top: 72px; // la cabecera fija no tapa el título al saltar a un ancla
-  padding: var(--espacio-24) 0;
+  padding: var(--espacio-12) 0; // 48 + 48: 96 px entre secciones contiguas
 
   &__contenedor {
     max-width: calc(var(--contenedor) + 2 * var(--contenedor-lateral));
