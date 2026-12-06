@@ -5,11 +5,13 @@ import { useSiteContent } from "./useSiteContent";
 
 /**
  * Título y descripción de la página. Sin argumentos usa los del sitio (Home); con `title` queda «Título · Sitio».
- * La imagen para compartir es la del sitio, en URL absoluta.
+ * La imagen para compartir es la de la página (`imageKey`) o, si no tiene, la del sitio; siempre en URL absoluta.
  */
-export function usePageHead(page?: { title?: string; description?: string }) {
+export function usePageHead(page?: { title?: string; description?: string; imageKey?: string | null }) {
   const { data: site } = useSiteContent();
-  const ogUrl = useStorageUrl(site?.ogImageKey);
+  const siteOg = useStorageUrl(site?.ogImageKey);
+  const pageOg = useStorageUrl(page?.imageKey);
+  const ogUrl = pageOg || siteOg;
 
   const siteTitle = site?.seoTitle;
   const title = page?.title ? (siteTitle ? `${page.title} · ${siteTitle}` : page.title) : siteTitle;

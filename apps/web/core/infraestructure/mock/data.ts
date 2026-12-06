@@ -94,6 +94,17 @@ export const projectsSeed: Project[] = [
     type: "PROFESSIONAL",
     priority: 1,
     adminEmail: null,
+    client: "Chilling Time S.A.S.",
+    role: "Desarrollador full stack",
+    periodStart: "2025-01-10",
+    periodEnd: "2025-06-30",
+    challenge: "Organizar planes entre amigos terminaba en cadenas de mensajes.\nHabía que centralizarlo sin pedir un registro largo.",
+    contributions: ["Diseñé la API y el modelo de datos", "Construí la interfaz en React"],
+    results: ["40 % menos mensajes para cerrar un plan", "Lanzamiento en dos meses"],
+    gallery: [
+      { imageKey: "mock/projects/ChillingTime.png", alt: "Pantalla principal de Chilling Time", caption: "Inicio" },
+      { imageKey: "mock/projects/countryApp.png", alt: "Listado de planes" },
+    ],
   },
   {
     ...base(22, "2025-02-05"),
