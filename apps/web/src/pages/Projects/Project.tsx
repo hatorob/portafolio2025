@@ -118,7 +118,7 @@ export const Project = () => {
         {(skills.length > 0 || hasLinks) && (
           <aside className="caso__lateral" aria-label="Tecnologías y enlaces">
             {skills.length > 0 && (
-              <section>
+              <section className="caso__tecnologias">
                 <h2 className="caso__h3">Tecnologías</h2>
                 <ul className="caso__etiquetas">{skills.map((s) => <li key={s}><Chip>{s}</Chip></li>)}</ul>
               </section>

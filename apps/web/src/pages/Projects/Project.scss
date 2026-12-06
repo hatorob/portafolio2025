@@ -51,6 +51,8 @@ $ancho: calc(var(--contenedor) + 2 * var(--contenedor-lateral));
     gap: var(--espacio-8);
     @media (min-width: 1024px) { position: sticky; top: 96px; }
   }
+  // En una columna la ficha ya muestra el stack: no se repite debajo.
+  &__tecnologias { @media (max-width: 1023px) { display: none; } }
   &__etiquetas { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin: 0; padding: 0; list-style: none; }
   &__enlaces { display: flex; flex-direction: column; gap: var(--espacio-2); margin: 0; padding: 0; list-style: none; a { color: var(--color-acento); font: 500 var(--texto-16) / 1.5 var(--fuente-texto); text-decoration: none; &:hover { text-decoration: underline; } } }
 }
@@ -101,7 +103,8 @@ $ancho: calc(var(--contenedor) + 2 * var(--contenedor-lateral));
     background: var(--color-superficie);
     cursor: zoom-in;
     transition: transform var(--transicion), box-shadow var(--transicion), border-color var(--transicion);
-    img { display: block; width: 100%; height: auto; }
+    // Proporción fija para que la rejilla quede pareja aunque las capturas midan distinto.
+    img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
     &:hover { transform: translateY(-3px); border-color: var(--color-borde-fuerte); box-shadow: 0 18px 36px -14px rgb(0 0 0 / 60%); }
     @media (prefers-reduced-motion: reduce) { &:hover { transform: none; } }
   }

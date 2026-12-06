@@ -6,7 +6,7 @@ function Destino({ project, sentido }: { project: Project; sentido: 'anterior' |
   const image = useStorageUrl(project.imageKey)
   return (
     <Link to={`/proyectos/${project.slug}`} className={`navproy__enlace navproy__enlace--${sentido}`} rel={sentido === 'anterior' ? 'prev' : 'next'}>
-      {image ? <img src={image} alt="" loading="lazy" width={96} height={60} /> : <span className="navproy__vacio" aria-hidden="true" />}
+      {image && <img src={image} alt="" loading="lazy" width={96} height={60} />}
       <span className="navproy__texto">
         <span className="navproy__etiqueta">{sentido === 'anterior' ? '← Anterior' : 'Siguiente →'}</span>
         <span className="navproy__titulo">{project.title}</span>
