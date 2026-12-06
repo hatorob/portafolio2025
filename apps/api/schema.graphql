@@ -59,7 +59,9 @@ input CreateExperienceInput {
   dateInit: String!
   responsibilities: [String!]
   role: String!
+  showInTerminal: Boolean
   skills: [String!]
+  terminalLabel: String
 }
 
 input CreateProfileInput {
@@ -114,7 +116,9 @@ type Experience {
   id: ID!
   responsibilities: [String!]!
   role: String!
+  showInTerminal: Boolean!
   skills: [String!]!
+  terminalLabel: String
   updatedAt: DateTime!
 }
 
@@ -357,7 +361,9 @@ input UpdateExperienceInput {
   dateInit: String
   responsibilities: [String!]
   role: String
+  showInTerminal: Boolean
   skills: [String!]
+  terminalLabel: String
 }
 
 input UpdateProfileInput {

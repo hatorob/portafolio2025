@@ -57,7 +57,7 @@ describe('ExperiencesService', () => {
   it('create: las fechas llegan a la base como Date', async () => {
     const experience = { create: vi.fn().mockResolvedValue(stored) };
     await new ExperiencesService({ experience } as unknown as PrismaService).create({
-      company: 'ACME', role: 'Dev', responsibilities: [], skills: [], current: false, dateInit: '2024-03-01', dateEnd: '2024-06-01',
+      company: 'ACME', role: 'Dev', responsibilities: [], skills: [], current: false, showInTerminal: false, dateInit: '2024-03-01', dateEnd: '2024-06-01',
     });
     expect(experience.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ dateInit: new Date('2024-03-01'), dateEnd: new Date('2024-06-01') }),

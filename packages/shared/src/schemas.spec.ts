@@ -28,6 +28,13 @@ describe('crear', () => {
     const r = createExperienceSchema.safeParse({ company: 'A', role: 'B', dateInit: '2024-05-01', dateEnd: '2024-01-01' });
     expect(r.success).toBe(false);
   });
+
+  it('terminal: por defecto no se muestra; el texto propio admite hasta 40 caracteres', () => {
+    const base = { company: 'A', role: 'B', dateInit: '2024-05-01' };
+    expect(createExperienceSchema.parse(base).showInTerminal).toBe(false);
+    expect(createExperienceSchema.safeParse({ ...base, showInTerminal: true, terminalLabel: 'Desarrollo backend' }).success).toBe(true);
+    expect(createExperienceSchema.safeParse({ ...base, terminalLabel: 'x'.repeat(41) }).success).toBe(false);
+  });
 });
 
 describe('editar (parcial)', () => {
